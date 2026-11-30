@@ -137,20 +137,6 @@
 </style>
 </head>
 
-<script>
-  // Same test the CSS uses to switch between the row layout and the stacked layout
-  const landscape = window.matchMedia('(min-aspect-ratio: 1/1) and (min-width: 700px)');
-
-  function setLinks() {
-    document.querySelectorAll('a[data-land]').forEach(a => {
-      a.href = landscape.matches ? a.dataset.land : a.dataset.port;
-    });
-  }
-
-  setLinks();
-  window.addEventListener('resize', setLinks);
-</script>
-
 <body>
   <header>
     <h1>Game Night with Claude</h1>
@@ -179,5 +165,18 @@
       <div class="plate"><span class="name">Space Explorers</span></div>
     </a>
   </nav>
+  <script>
+    // Same test the CSS uses to switch between the row layout and the stacked layout
+    const landscape = window.matchMedia('(min-aspect-ratio: 1/1) and (min-width: 700px)');
+
+    function setLinks() {
+      document.querySelectorAll('a[data-land]').forEach(a => {
+        a.href = landscape.matches ? a.dataset.land : a.dataset.port;
+      });
+    }
+
+    setLinks();
+    window.addEventListener('resize', setLinks);
+  </script>
 </body>
 </html>
