@@ -86,6 +86,8 @@ input[type=range]::-moz-range-thumb{width:calc(5 * var(--vh));height:calc(5 * va
 input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 calc(.6 * var(--vh)) var(--aether),0 0 calc(3 * var(--vh)) var(--aether)}
 input[type=range]:focus::-moz-range-thumb{box-shadow:0 0 0 calc(.6 * var(--vh)) var(--aether),0 0 calc(3 * var(--vh)) var(--aether)}
 input[type=range]:disabled{opacity:.4;cursor:default}
+input[type=range]:disabled::-webkit-slider-thumb{animation:none}
+input[type=range]:disabled::-moz-range-thumb{animation:none}
 .ticks{display:flex;justify-content:space-between;padding:0 calc(2.5 * var(--vh));font-size:calc(2.2 * var(--vh));color:var(--brass)}
 .ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
 .ticks .on{color:var(--aether)}
