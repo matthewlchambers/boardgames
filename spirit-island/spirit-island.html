@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spirit Island</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./spirit-island.css">
+</head>
+<body>
+
+<div id="loadError" class="load-error" role="alert" hidden></div>
+
+<div class="app" id="app" hidden>
+
+  <!-- ============================== SETUP SCREEN ============================== -->
+  <div class="setup-screen" id="setupScreen">
+    <h2>Spirit Island<br>Invader Board</h2>
+
+    <div class="field-group">
+      <label class="field-label">Player count</label>
+      <div class="player-count-row" id="playerCountRow"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Modules</label>
+      <div class="toggle-row">
+        <div class="toggle-label">Blight Cards</div>
+        <button class="switch on" id="toggleBlightCard" aria-pressed="false" aria-label="Toggle Blight Cards module"></button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">Events</div>
+        <button class="switch on" id="toggleEvents" aria-pressed="false" aria-label="Toggle Events module"></button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Adversary</label>
+      <select id="adversarySelect"></select>
+    </div>
+
+    <div class="field-group" id="adversaryLevelGroup" style="display:none;">
+      <label class="field-label">Adversary Level</label>
+      <div class="player-count-row" id="adversaryLevelRow"></div>
+    </div>
+
+    <button class="setup-cta" id="startGameBtn">Start Game</button>
+    <div class="resume-note" id="resumeNote" style="display:none;">
+      A saved game was found. <button id="resumeBtn">Resume it</button> or start fresh above.
+    </div>
+  </div>
+
+  <!-- ============================== GAME SCREEN ============================== -->
+  <div class="game-screen" id="gameScreen">
+
+    <div class="topbar">
+      <h1>Invader Board
+        <span class="sub" id="topbarSub">— players · adversary</span>
+      </h1>
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="helpBtn" title="Help">❔</button>
+        <div class="dropdown-wrap" id="viewerDropdownWrap">
+          <button class="btn-ghost" id="viewerMenuBtn" title="View decks &amp; blight info" aria-haspopup="true" aria-expanded="false">🔍</button>
+          <div class="dropdown-menu" id="viewerMenu">
+            <button class="dropdown-item" id="menuFearDeck">Fear Deck</button>
+            <button class="dropdown-item" id="menuEventDeck">Event Deck</button>
+            <button class="dropdown-item" id="menuInvaderDeck">Invader Deck</button>
+            <button class="dropdown-item" id="menuBlightInfo">Blight Info</button>
+          </div>
+        </div>
+        <button class="btn-ghost" id="openLogBtn" title="View game log">Log</button>
+      </div>
+    </div>
+
+    <div class="panel" id="lossBanner" style="display:none; border-color:var(--blight); background:var(--blight-dim);">
+      <strong id="lossBannerText" style="color:#fff;"></strong>
+    </div>
+
+    <!-- phase stepper -->
+    <div class="stepper-panel" id="stepperPanel">
+      <div class="stepper" id="stepper"></div>
+    </div>
+
+    <div class="layout">
+      <!-- Only column now, haha -->
+      <div class="left-col">
+
+        <!-- fear / event / blight row -->
+        <div class="feb-row" id="febRow">
+
+          <!-- blight -->
+          <div class="panel" id="blightPanel">
+            <div class="panel-header">
+              <h2>Blight</h2>
+            </div>
+            <div class="blight-pip-widget" id="blightWidget">
+              <div class="bpc-center">
+                <div class="bpc-count">
+                  <span id="bpcNum">0</span><span class="bpc-slash">/</span><span class="bpc-total" id="bpcTotal">0</span>
+                </div>
+                <div class="bpc-status" id="bpcStatus">Healthy</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- events -->
+          <!-- <div class="panel" id="eventPanel">
+            <div class="panel-header">
+              <h2>Event</h2>
+            </div>
+            <div class="event-panel-inner">
+              <div>
+                <div class="event-pip-col" id="eventDeckTrack"></div>
+              </div>
+            </div>
+          </div> -->
+
+          <!-- fear -->
+          <div class="panel" id="fearPanel">
+            <div class="panel-header">
+              <h2>Fear</h2>
+            </div>
+            <div class="fear-pip-widget" id="fearWidget">
+              <div class="fpc-side fpc-earned" id="fpcEarned" title="Earned fear cards">
+                <span class="fpc-earned-num" id="fpcEarnedNum">0</span>
+              </div>
+              <div class="fpc-center">
+                <div class="fpc-count">
+                  <span id="fearPoolNum">0</span><span class="fpc-slash">/</span><span class="fpc-thresh" id="fpcThresh">4</span>
+                </div>
+                <div class="fpc-terror" id="terrorLevelStat">Terror I</div>
+              </div>
+              <div class="fpc-side fpc-tiers" id="fpcTiers" title="Fear cards remaining per terror level">
+                <span class="fpc-tier-num" id="ftcNum1">0</span>
+                <span class="fpc-tier-line"></span>
+                <span class="fpc-tier-num" id="ftcNum2">0</span>
+                <span class="fpc-tier-line"></span>
+                <span class="fpc-tier-num" id="ftcNum3">0</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /feb-row -->
+
+        <!-- invader board -->
+        <div class="panel" id="invaderPanel">
+          <div class="panel-header">
+            <h2>Invaders</h2>
+          </div>
+          <div class="invader-board-inner">
+            <!-- discard track (left) -->
+            <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
+            <!-- card slots (centre) -->
+            <div class="invader-slots">
+              <div class="invader-slot ravage">
+                <span class="slot-name">Ravage</span>
+                <div id="ravageSlot"></div>
+              </div>
+              <div class="invader-slot build">
+                <span class="slot-name">Build</span>
+                <div id="buildSlot"></div>
+              </div>
+              <div class="invader-slot explore">
+                <span class="slot-name">Explore</span>
+                <div id="exploreSlot"></div>
+              </div>
+            </div>
+            <!-- deck track (right) -->
+            <div class="invader-pip-track" id="invaderDeckTrack" aria-label="Invader deck"></div>
+          </div>
+
+      </div>
+      <!-- adversary extra loss condition -->
+      <div class="panel" id="adversaryLossPanel" style="display:none;">
+        <div class="panel-header" style="margin-bottom:6px;">
+          <h2 style="color:var(--blight);">⚠ Extra Loss Condition</h2>
+        </div>
+        <div id="adversaryLossText" style="font-size:14px; color:var(--ink-dim); line-height:1.5;"></div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-col">
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ============================== FEAR CARD MODAL ============================== -->
+<div class="modal-overlay" id="fearModalOverlay">
+  <div class="modal" id="fearModalBox" role="dialog" aria-modal="true" aria-label="Fear card effects"></div>
+</div>
+
+<!-- ============================== EVENT CARD MODAL ============================== -->
+<div class="modal-overlay" id="eventModalOverlay">
+  <div class="modal" id="eventModalBox" role="dialog" aria-modal="true" aria-label="Event card effects"></div>
+</div>
+
+<!-- ============================== BLIGHT CARD MODAL ============================== -->
+<div class="modal-overlay" id="blightModalOverlay">
+  <div class="modal" id="blightModalBox" role="dialog" aria-modal="true" aria-label="Blight card effects"></div>
+</div>
+
+<!-- ============================== ESCALATION MODAL ============================== -->
+<div class="modal-overlay" id="escalationModalOverlay">
+  <div class="modal" id="escalationModalBox" role="dialog" aria-modal="true" aria-label="Adversary escalation effect"></div>
+</div>
+
+<!-- ============================== REMINDER MODAL ============================== -->
+<div class="modal-overlay" id="reminderModalOverlay">
+  <div class="modal" id="reminderModalBox" role="dialog" aria-modal="true" aria-label="Reminder"></div>
+</div>
+
+<!-- ============================== FEAR DECK VIEWER MODAL ============================== -->
+<div class="modal-overlay deck-viewer-overlay" id="fearInfoModalOverlay">
+  <div class="deck-viewer-modal" id="fearInfoModalBox" role="dialog" aria-modal="true" aria-label="Fear deck viewer">
+    <div class="dv-header">
+      <span class="dv-title">Fear Deck</span>
+      <div class="dv-threshold-control" id="dvThresholdControl">
+        <button class="dv-threshold-btn" id="dvThresholdMinus" aria-label="Decrease fear threshold">−</button>
+        <span class="dv-threshold-label">Threshold <span id="dvThresholdValue">4</span></span>
+        <button class="dv-threshold-btn" id="dvThresholdPlus" aria-label="Increase fear threshold">+</button>
+      </div>
+      <button class="dv-close" id="fearInfoModalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="dv-columns">
+      <div class="dv-col" id="dvFearDeck">
+        <div class="dv-col-label">Deck</div>
+        <div class="dv-card-list" id="dvFearDeckList" data-zone="fearDeck"></div>
+      </div>
+      <div class="dv-col" id="dvFearRight">
+        <div class="dv-col-label">Earned</div>
+        <div class="dv-card-list" id="dvFearEarnedList" data-zone="fearEarned"></div>
+        <div class="dv-col-label dv-col-label-earned">Discard</div>
+        <div class="dv-card-list" id="dvFearDiscardList" data-zone="fearDiscard"></div>
+      </div>
+    </div>
+    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
+  </div>
+</div>
+
+<!-- ============================== BLIGHT LONG-PRESS MODAL ============================== -->
+<div class="modal-overlay" id="blightInfoModalOverlay">
+  <div class="modal" id="blightInfoModalBox">
+    <div class="fc-effect-row is-active">
+      <div class="fc-effect-level" style="color: var(--blight-accent);">INFO</div>
+      <div class="fc-effect-text">Blight info (not yet implemented)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== HELP MODAL ============================== -->
+<div class="modal-overlay" id="helpModalOverlay">
+  <div class="modal" id="helpModalBox" role="dialog" aria-modal="true" aria-label="Help">
+    <div class="fc-modal-title">
+      <span class="dv-title">How to Use This Board</span>
+    </div>
+    <div style="padding:16px 18px; font-size:14px; line-height:1.5; color:var(--ink);">
+      <ul style="margin:0; padding-left:18px;">
+        <li style="margin-bottom:8px;"><strong>Phase bar:</strong> tap to advance.</li>
+        <li style="margin-bottom:8px;"><strong>Fear panel:</strong> tap or swipe/scroll up to add fear. Swipe/scroll down to remove.</li>
+        <li style="margin-bottom:8px;"><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
+        <li style="margin-bottom:8px;"><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>
+        <li style="margin-bottom:8px;"><strong>Invader panel:</strong> tap anywhere to advance the Ravage/Build/Explore sub-phase.</li>
+        <li style="margin-bottom:8px;"><strong>🔍 menu:</strong> view/manipulate the Fear, Event, or Invader decks; adjust the Fear pool; or view the Blight card. Inside deck viewer, tap to peek at a card; drag and drop to move cards.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== EVENT DECK VIEWER MODAL ============================== -->
+<div class="modal-overlay deck-viewer-overlay" id="eventDeckViewerOverlay">
+  <div class="deck-viewer-modal" id="eventDeckViewerBox" role="dialog" aria-modal="true" aria-label="Event deck viewer">
+    <div class="dv-header">
+      <span class="dv-title">Event Deck</span>
+      <button class="dv-close" id="eventDeckViewerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="dv-columns">
+      <div class="dv-col">
+        <div class="dv-col-label">Deck</div>
+        <div class="dv-card-list" id="dvEventDeckList" data-zone="eventDeck"></div>
+      </div>
+      <div class="dv-col">
+        <div class="dv-col-label">Discard</div>
+        <div class="dv-card-list" id="dvEventDiscardList" data-zone="eventDiscard"></div>
+      </div>
+    </div>
+    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
+  </div>
+</div>
+
+<!-- ============================== INVADER DECK VIEWER MODAL ============================== -->
+<div class="modal-overlay deck-viewer-overlay" id="invaderDeckViewerOverlay">
+  <div class="deck-viewer-modal" id="invaderDeckViewerBox" role="dialog" aria-modal="true" aria-label="Invader deck viewer">
+    <div class="dv-header">
+      <span class="dv-title">Invader Deck</span>
+      <button class="dv-close" id="invaderDeckViewerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="dv-columns">
+      <div class="dv-col">
+        <div class="dv-col-label">Deck</div>
+        <div class="dv-card-list" id="dvInvaderDeckList" data-zone="invaderDeck"></div>
+        <div class="dv-col-label dv-col-label-earned">Unused</div>
+        <div class="dv-card-list" id="dvInvaderUnusedList" data-zone="invaderUnused"></div>
+      </div>
+      <div class="dv-col" id="dvInvaderRight">
+        <div class="dv-col-label">Explore</div>
+        <div class="dv-card-list" id="dvInvaderExploreList" data-zone="invaderExplore"></div>
+        <div class="dv-col-label dv-col-label-earned">Build</div>
+        <div class="dv-card-list" id="dvInvaderBuildList" data-zone="invaderBuild"></div>
+        <div class="dv-col-label dv-col-label-earned">Ravage</div>
+        <div class="dv-card-list" id="dvInvaderRavageList" data-zone="invaderRavage"></div>
+        <div class="dv-col-label dv-col-label-earned">Discard</div>
+        <div class="dv-card-list" id="dvInvaderDiscardList" data-zone="invaderDiscard"></div>
+      </div>
+    </div>
+    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
+  </div>
+</div>
+
+<!-- ============================== SETUP EXPLORE MODAL ============================== -->
+<div class="modal-overlay" id="setupExploreModalOverlay">
+  <div class="modal" id="setupExploreModalBox" style="cursor: pointer; text-align: center; max-width: 185px;">
+    <div class="fc-effect-row is-active" style="flex-direction: column; align-items: center; padding: 24px;">
+      <div class="fc-effect-level" style="color: var(--accent); font-size: 12px; margin-bottom: 12px; letter-spacing: 0.15em;">INITIAL<br>EXPLORE</div>
+      <div id="setupExploreCardDisplay" style="margin-bottom: 16px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== LOG MODAL ============================== -->
+<div class="modal-overlay deck-viewer-overlay" id="logModalOverlay">
+  <div class="deck-viewer-modal" id="logModalBox" role="dialog" aria-modal="true" aria-label="Game log">
+    <div class="dv-header">
+      <span class="dv-title">Game Log</span>
+      <button class="dv-close" id="logModalClose" aria-label="Close">✕</button>
+    </div>
+    <div style="flex:1; overflow-y:auto; padding:8px 12px; min-height:0; -webkit-overflow-scrolling:touch;">
+      <div class="log-list" id="logList" style="max-height:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SVG ClipPath for Rounded Hexagons -->
+<svg width="0" height="0" style="position: absolute;">
+  <defs>
+    <clipPath id="roundedHexClip" clipPathUnits="objectBoundingBox">
+      <path d="M 0.3,0.02 L 0.7,0.02 C 0.75,0.02 0.79,0.05 0.82,0.1 L 0.97,0.46 C 0.99,0.48 0.99,0.52 0.97,0.54 L 0.82,0.9 C 0.79,0.95 0.75,0.98 0.7,0.98 L 0.3,0.98 C 0.25,0.98 0.21,0.95 0.18,0.9 L 0.03,0.54 C 0.01,0.52 0.01,0.48 0.03,0.46 L 0.18,0.1 C 0.21,0.05 0.25,0.02 0.3,0.02 Z" />
+    </clipPath>
+  </defs>
+</svg>
+
+<script src="./spirit-island.js"></script>
+</body>
+</html>

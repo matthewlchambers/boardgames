@@ -1,1565 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spirit Island</title>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
-<style>
 
-/* ====================================================================
-   DATA EDITING GUIDE (read this before editing card text)
-   ====================================================================
-   All card content lives in spirit-island-data.json. Edit that file
-   directly; it must remain valid JSON. The app loads it at startup,
-   so open this page through a web server rather than file://.
-
-   FEAR / EVENT / BLIGHT CARDS — no `id` field needed. IDs are
-   auto-assigned at startup (F-01, F-02 … / E-01 … / B-01 …) based
-   on array order. Do NOT reorder cards between sessions — the IDs
-   are stored in saved state (peeked-card tracking). Fill in:
-     "title":  "Card Name"   — shown when revealed/peeked; generic
-                               label shown when hidden
-     "effect", "parts", etc. — card text as usual
-
-   INVADER CARDS — `id` is a semantic key (e.g. 'II-C' for Coastal)
-   and must stay as-is. Terrain codes: J = Jungle, M = Mountain,
-   S = Sands, W = Wetland, C = Coastal.
-
-   For a known card in a deck, set "known": true. Reminder objects
-   use "reminder": true, plus "label" and "text".
-   ==================================================================== */
-
-:root{
-  --bg: #2a241a;
-  --panel: #d9c9a8;
-  --panel-raised: #d4c49f;
-  --line: #a8956e;
-  --ink: #2a241a;
-  --ink-dim: #5c5346;
-  --ink-faint: #756a54;
-
-  --accent: #2589a8;
-  --accent-dim: #cfe6ec;
-
-  --fear-accent: #c98a2e;  /* dynamically updated per terror level */
-  --terror-1: #c98a2e;
-  --terror-2: #c45c00;
-  --terror-3: #a13d3d;
-
-  --blight-accent: #207c31;   /* dynamically updated: green=healthy, grey=blighted */
-  --blight: #5a5a52;           /* blight grey (loss banner etc.) */
-  --blight-dim: #3a3a34;
-
-  --blight-healthy: #207c31;
-  --blight-blighted: #5a5a52;
-
-  --build: #c08a3e;        /* build amber-brown */
-  --ravage: #a13d3d;       /* ravage red */
-
-  --good: #5c9a6b;
-
-  --terrain-J: #3f6b3a;    /* jungle green */
-  --terrain-M: #5f4d38;    /* mountain grey-brown */
-  --terrain-S: #b8891f;    /* sands gold */
-  --terrain-W: #3a6b78;    /* wetland teal */
-  --terrain-C: #4f5fa1;    /* coastal indigo */
-
-  --radius: 10px;
-  --font-display: "Exo 2", sans-serif;
-  --font-body: "Exo 2", serif;
-}
-
-*{box-sizing:border-box;}
-html,body{margin:0;padding:0;}
-body{
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-body);
-  min-height:100vh;
-  padding: 8px;
-  line-height:1.3;
-}
-
-::selection{ background: var(--accent-dim); }
-
-h1,h2,h3{ font-family: var(--font-display); font-weight:600; margin:0; text-align:center }
-
-button{
-  font-family: var(--font-body);
-  cursor:pointer;
-  border:none;
-  border-radius:8px;
-  font-size:14px;
-  transition: transform 0.08s ease, background 0.15s ease, opacity .15s ease;
-}
-button:active{ transform: scale(0.97); }
-button:disabled{ opacity:0.35; cursor:default; }
-button:disabled:active{ transform:none; }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible{
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-input,select{
-  font-family: var(--font-body);
-  background: var(--panel-raised);
-  border:1px solid var(--line);
-  color: var(--ink);
-  border-radius:6px;
-  padding:6px 8px;
-  font-size:14px;
-}
-
-.app{
-  max-width: 1180px;
-  margin: 0 auto;
-}
-
-/* ---------- top bar ---------- */
-.topbar{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:8px;
-  padding-bottom:8px;
-}
-.topbar h1{
-  color: var(--panel);
-  font-size: 24px;
-  letter-spacing:0.01em;
-}
-.topbar h1 .sub{
-  display:none;
-}
-.topbar-actions{
-  display:flex;
-  gap:6px;
-  align-items:center;
-}
-.btn-ghost{
-  background:transparent;
-  border:1px solid var(--ink-dim);
-  color: var(--panel);
-  padding:5px 9px;
-  font-size:18px;
-  height:36px
-}
-.btn-ghost:hover{ border-color: var(--panel); color:var(--panel); }
-
-.dropdown-wrap{ position: relative; }
-.dropdown-menu{
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 4px;
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  min-width: 150px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-  z-index: 50;
-  overflow: hidden;
-}
-.dropdown-menu.open{ display: block; }
-.dropdown-item{
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 9px 12px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 13px;
-  cursor: pointer;
-}
-.dropdown-item:last-child{ border-bottom: none; }
-.dropdown-item:hover{ background: var(--accent-dim); }
-
-/* ====================================================================
-   SETUP SCREEN
-   ==================================================================== */
-.setup-screen{
-  max-width: 640px;
-  margin: 40px auto;
-  background: var(--panel);
-  border:1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 32px;
-}
-.load-error{
-  max-width: 640px;
-  margin: 40px auto;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--ravage);
-  border-radius: var(--radius);
-  color: var(--ink);
-}
-.setup-screen h2{ font-size:24px; margin-bottom:4px; }
-.setup-screen .lede{ color:var(--ink-dim); font-size:14px; margin-bottom:28px; }
-
-.field-group{ margin-bottom:22px; }
-.field-group label.field-label,
-.field-group button.field-label{
-  display:block;
-  font-size:12px;
-  text-transform:uppercase;
-  letter-spacing:0.07em;
-  color: var(--ink-faint);
-  margin-bottom:8px;
-  font-family: inherit;
-}
-
-.player-count-row{ display:flex; gap:6px; }
-.count-btn{
-  flex:1;
-  background: var(--panel-raised);
-  border:1px solid var(--line);
-  color: var(--ink-dim);
-  padding:10px 0;
-  font-size:15px;
-  font-family: var(--font-body);
-}
-.count-btn.active{
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.toggle-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background: var(--panel-raised);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:12px 14px;
-  margin-bottom:8px;
-}
-.toggle-row .toggle-label{ font-size:14px; }
-.toggle-row .toggle-label .desc{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; }
-
-.switch{
-  position:relative;
-  width:42px;
-  height:24px;
-  background: var(--line);
-  border-radius:12px;
-  border:none;
-  flex-shrink:0;
-}
-.switch::after{
-  content:'';
-  position:absolute;
-  top:3px; left:3px;
-  width:18px; height:18px;
-  background: var(--ink-dim);
-  border-radius:50%;
-  transition: transform .15s ease, background .15s ease;
-}
-.switch.on{ background: var(--accent-dim); }
-.switch.on::after{ transform: translateX(18px); background: var(--accent); }
-
-select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
-
-.deck-strings-caret{ font-size: 20px; }
-
-.setup-cta{
-  width:100%;
-  background: var(--accent);
-  color: #fff;
-  font-weight:600;
-  font-size:15px;
-  padding:13px 0;
-  margin-top:8px;
-}
-.setup-cta:hover{ filter:brightness(1.08); }
-
-.resume-note{
-  font-size:12px;
-  color: var(--ink-faint);
-  text-align:center;
-  margin-top:14px;
-}
-.resume-note button{
-  background:none; border:none; color:var(--accent); text-decoration:underline; padding:0; font-size:12px;
-}
-
-/* ====================================================================
-   MAIN GAME LAYOUT
-   ==================================================================== */
-.game-screen{ display:none; }
-.game-screen.visible{ display:block; }
-
-.layout{
-  display:grid;
-  grid-template-columns: 1fr;
-  gap:8px;
-  align-items:start;
-  touch-action:none;
-  -webkit-touch-callout:none;
-  -webkit-user-select:none;
-  -moz-user-select:none;
-  -ms-user-select:none;
-  user-select:none;
-}
-
-.panel{
-  background: var(--panel);
-  border:1px solid var(--line);
-  border-radius: var(--radius);
-  padding:10px;
-  margin-bottom:8px;
-}
-.panel-header{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin-bottom:8px;
-}
-.panel-header h2{
-  font-size:18px;
-  text-transform:uppercase;
-  letter-spacing:0.08em;
-  color: var(--ink-faint);
-  font-family: var(--font-body);
-  font-weight:600;
-}
-.panel-header .stat{
-  font-family: var(--font-body);
-  font-size:18px;
-  color: var(--ink-dim);
-}
-
-/* ---------- phase stepper ---------- */
-.stepper-panel{
-  background: var(--panel);
-  border:1px solid var(--line);
-  border-radius: var(--radius);
-  padding:8px 10px;
-  margin-bottom:8px;
-  height: 80px;
-}
-.stepper{
-  display:flex;
-  align-items:stretch;
-  gap:0;
-}
-.step{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-  padding:6px 2px;
-  position:relative;
-  opacity:1;
-}
-.step.done{ opacity:1; }
-.step.current{ opacity:1; }
-.step-dot{
-  width:11px; height:11px;
-  border-radius:50%;
-  background: var(--line);
-  border:2px solid var(--line);
-  z-index:1;
-}
-.step.done .step-dot{ background: var(--good); border-color: var(--good); }
-.step.current .step-dot{
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-dim);
-}
-.step-label{
-  font-size:13px;
-  text-transform:uppercase;
-  letter-spacing:0.06em;
-  color: var(--ink-dim);
-  text-align:center;
-  font-weight:500;
-}
-.step.current .step-label{ color: var(--accent); font-weight:700; }
-.step-connector{
-  position:absolute;
-  top:11px; left:-50%; right:50%;
-  height:2px;
-  background: var(--line);
-  z-index:0;
-}
-.step:first-child .step-connector{ display:none; }
-.step.done .step-connector, .step.current .step-connector{ background: var(--good); }
-
-/* ---------- invader board ---------- */
-
-.terrain-square{
-  width:60px; height:60px;
-  margin:0 auto;
-  border-radius:7px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  font-family: var(--font-display);
-  font-size:24px;
-  font-weight:700;
-  color: rgba(255,255,255,0.92);
-  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
-}
-.terrain-square.empty{
-  background: transparent;
-  border:1.5px dashed var(--line);
-  color: var(--ink-faint);
-  font-size:12px;
-  font-family: var(--font-body);
-}
-.terrain-rectangle{
-  color: rgba(255,255,255,0.92);
-}
-.terrain-J{ background: var(--terrain-J); }
-.terrain-M{ background: var(--terrain-M); }
-.terrain-S{ background: var(--terrain-S); }
-.terrain-W{ background: var(--terrain-W); }
-.terrain-C{ background: var(--terrain-C); }
-
-/* terrain tile separation glow (outline), non-escalation cards */
-.terrain-square:not(.escalate, .empty),
-.terrain-rectangle:not(.escalate) {
-  box-shadow: 0 0 0 2px var(--ink), 0 4px 10px rgba(42,36,26,0.35);
-}
-
-/* RENDERING ROUNDED HEXAGON FOR ESCALATION CARDS ONLY WHEN FACE UP */
-.terrain-square.escalate, .terrain-rectangle.escalate {
-  clip-path: url(#roundedHexClip);
-  border-radius: 0;
-}
-/* ink hex sits behind, as a real sibling (not pseudo-element) so normal
-   DOM stacking order handles it correctly; sized/positioned via JS
-   (applyHexOutlines) since card dimensions vary by call site */
-.hex-outline-wrap {
-  position: relative;
-  display: inline-block;
-}
-.hex-outline-wrap .hex-outline-bg {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: var(--ink);
-  clip-path: url(#roundedHexClip);
-}
-
-/* ---------- compact invader slots ---------- */
-.invader-slots{
-  display:grid;
-  grid-template-columns: repeat(3,1fr);
-  gap:4px;
-}
-.invader-slot{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-}
-.slot-name{
-  font-size:15px;
-  text-transform:uppercase;
-  letter-spacing:0.08em;
-  font-weight:700;
-}
-.invader-slot.ravage .slot-name{ color: var(--ink-faint); }
-.invader-slot.build .slot-name{ color: var(--ink-faint); }
-.invader-slot.explore .slot-name{ color: var(--ink-faint); }
-
-/* Stacked cards within a single Ravage/Build slot */
-.slot-stack{
-  position: relative;
-  width: 60px;
-  height: 60px;
-  margin: 0 auto;
-}
-.slot-stack .terrain-square,
-.slot-stack .terrain-rectangle{
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.4);
-}
-.slot-stack .terrain-square:not(.escalate),
-.slot-stack .terrain-rectangle:not(.escalate){
-  box-shadow: 0 0 0 2px var(--ink), 0 3px 6px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.4);
-}
-
-
-/* ---------- right column: setup summary / log ---------- */
-.log-list{
-  max-height:200px;
-  overflow-y:auto;
-  font-size:14px;
-  color: var(--ink-faint);
-  font-family: var(--font-body);
-  touch-action: pan-y;
-}
-.log-list .log-entry{
-  padding:5px 0;
-  border-bottom:1px solid var(--line);
-}
-.log-list .log-entry:last-child{ border-bottom:none; }
-.log-list .log-entry.recent{ color: var(--ink-dim); }
-
-/* ====================================================================
-   MODALS
-   ==================================================================== */
-.modal-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background: rgba(8,12,10,0.78);
-  backdrop-filter: blur(2px);
-  align-items:center;
-  justify-content:center;
-  z-index:100;
-  padding:20px;
-}
-.modal-overlay.visible{ display:flex; }
-
-.modal {
-  background: var(--panel);
-  border: 3px solid var(--line);
-  border-radius: 8px;
-  width: min(420px, 100%);
-  max-height: calc(100vh - 40px);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-  overflow-x: hidden;
-  overflow-y: auto;
-  cursor: pointer;
-  color: var(--ink);
-}
-
-.fc-effect-row {
-  display: block;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
-  opacity: 0.38;
-  transition: opacity 120ms ease, background-color 120ms ease;
-}
-.fc-effect-row:last-child { border-bottom: none; }
-.fc-effect-row.is-active { opacity: 1; background: var(--panel-raised); }
-
-.fc-effect-title {
-  display: block;
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.fc-effect-row:not(.is-active) .fc-effect-title { color: var(--ink-faint) !important; opacity: 0.5; }
-
-.fc-effect-text { font-size: 18px; line-height: 1.5; color: var(--ink); }
-.fc-effect-text.empty { font-style: italic; color: var(--ink-faint); }
-
-/* Choice events: two options side by side within the same row */
-.fc-choice-row { display: flex; flex-direction: column; gap: 16px; }
-.fc-choice-col { flex: 1 1 auto; }
-.fc-choice-col + .fc-choice-col { border-top: 1px solid var(--line); padding-top: 16px; }
-
-.fc-modal-dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 18px 12px;
-  border-top: 1px solid var(--line);
-}
-.fc-modal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
-.fc-modal-dot.is-current { background: var(--accent); }
-
-.fc-modal-title {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  text-align: center;
-  padding: 10px 18px 8px;
-  border-bottom: 1px solid var(--line);
-  line-height: 1.3;
-}
-
-/* ---------- fear / event / blight row ---------- */
-.feb-row{
-  display:grid;
-  grid-template-columns: 1fr 1fr;
-  gap:8px;
-  margin-bottom:0;
-}
-.feb-row > .panel{
-  margin-bottom:8px;
-}
-
-/* ====================================================================
-   CLASSES FOR ACTION & EXPLORE SLOTS (REPLACES INLINE STYLES)
-   ==================================================================== */
-.slot-empty {
-  width: 72px !important;
-  height: 72px !important;
-  font-size: 12px !important;
-}
-.slot-rect {
-  width: 90px;
-  height: 72px;
-  display: inline-flex;
-  border-radius: 7px;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
-}
-.slot-half {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.05;
-}
-.slot-half-right {
-  border-left: 1px solid rgba(255,255,255,0.15);
-}
-.slot-text-lg {
-  font-weight: 800;
-  font-size: 36px;
-}
-.slot-text-sm {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  opacity: 0.8;
-  margin-top: 1px;
-}
-.slot-sq-content {
-  width: 72px !important;
-  height: 72px !important;
-  font-size: 28px !important;
-  flex-direction: column;
-  justify-content: center;
-  line-height: 1.05;
-}
-/* Setup-preview modal versions: same shape/behavior as the slot-* classes
-   above, just larger. Text sizing (slot-text-lg/sm) and the half/rect
-   layout classes are shared rather than duplicated at a second size. */
-.modal-rect {
-  width: 144px;
-  height: 72px;
-  display: inline-flex;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
-}
-.modal-sq-content {
-  width: 72px !important;
-  height: 72px !important;
-  font-size: 28px !important;
-  flex-direction: column;
-  justify-content: center;
-  line-height: 1.1;
-}
-
-@media (prefers-reduced-motion: reduce){
-  *{ transition:none !important; animation:none !important; }
-}
-
-/* ====================================================================
-   DECK VIEWER MODALS
-   ==================================================================== */
-.deck-viewer-overlay {
-  align-items: flex-end !important;
-  padding: 0 !important;
-}
-.deck-viewer-modal {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px 14px 0 0;
-  width: 100%;
-  height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 -8px 40px rgba(0,0,0,0.5);
-  overflow: hidden;
-}
-.dv-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px 10px;
-  border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
-}
-.dv-title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-dim);
-}
-.dv-close {
-  background: transparent;
-  border: none;
-  color: var(--ink-faint);
-  font-size: 18px;
-  padding: 4px 6px;
-  line-height: 1;
-}
-.dv-threshold-control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  margin-right: 12px;
-}
-.dv-threshold-label {
-  font-size: 11px;
-  color: var(--ink-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.dv-threshold-label #dvThresholdValue {
-  color: var(--ink-dim);
-  font-weight: 700;
-}
-.dv-threshold-btn {
-  background: var(--panel-2, rgba(255,255,255,0.06));
-  border: 1px solid var(--line);
-  color: var(--ink-dim);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-.dv-threshold-btn:active {
-  background: var(--accent, #444);
-  color: var(--paper, #fff);
-}
-.dv-hint {
-  font-size: 11px;
-  color: var(--ink-faint);
-  text-align: center;
-  padding: 6px 0 10px;
-  flex-shrink: 0;
-  border-top: 1px solid var(--line);
-}
-.dv-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  flex: 1;
-  overflow: hidden;
-  min-height: 0;
-}
-.dv-col {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  border-right: 1px solid var(--line);
-}
-.dv-col:last-child { border-right: none; }
-.dv-col-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-faint);
-  padding: 6px 10px 4px;
-  flex-shrink: 0;
-  font-weight: 700;
-}
-.dv-col-label-earned {
-  border-top: 1px solid var(--line);
-  margin-top: 4px;
-  color: var(--ink-faint);
-  font-weight: 700;
-}
-.dv-card-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 4px 6px 4px;
-  min-height: 40px;
-  -webkit-overflow-scrolling: touch;
-}
-.dv-card-list.dv-drag-over {
-  background: var(--accent-dim);
-  border-radius: 6px;
-}
-#dvInvaderDeckList { flex: 4}
-
-/* Individual deck-viewer cards */
-.dv-card {
-  border-radius: 7px;
-  margin-bottom: 5px;
-  padding: 8px 10px;
-  cursor: pointer;
-  transition: background 0.1s ease;
-  position: relative;
-  touch-action: pan-y;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.dv-card:last-child { margin-bottom: 0; }
-.dv-card.dv-hidden {
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-}
-.dv-card.dv-revealed {
-  background: var(--panel-raised);
-  border: 1px solid var(--accent-dim);
-}
-.dv-card.dv-discard-card {
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  opacity: 0.85;
-}
-.dv-card.dv-dragging {
-  opacity: 0.35;
-}
-.dv-card-ghost {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  border-radius: 7px;
-  padding: 8px 10px;
-  background: var(--panel-raised);
-  border: 2px solid var(--accent);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-  min-width: 120px;
-  max-width: 160px;
-  font-size: 13px;
-  color: var(--ink);
-  font-family: var(--font-body);
-  opacity: 0.92;
-}
-.dv-card-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.dv-card-badge {
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--font-display);
-  border-radius: 4px;
-  padding: 2px 5px;
-  flex-shrink: 0;
-  letter-spacing: 0.04em;
-}
-.dv-card-id {
-  font-size: 12px;
-  color: var(--ink-dim);
-  flex: 1;
-}
-.dv-peek-tag {
-  font-size: 10px;
-  color: var(--accent);
-  margin-left: auto;
-  flex-shrink: 0;
-}
-.dv-card-body {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--ink-dim);
-  line-height: 1.4;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-  display: none;
-}
-.dv-card-body.expanded { display: block; }
-.dv-card-body .dv-effect-row {
-  margin-bottom: 6px;
-}
-.dv-card-body .dv-effect-row:last-child { margin-bottom: 0; }
-.dv-effect-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-faint);
-  margin-bottom: 2px;
-}
-.dv-effect-label.active-tier { color: var(--fear-accent, var(--accent)); }
-.dv-effect-text-sm {
-  display: block;
-  font-size: 12px;
-  color: var(--ink-dim);
-}
-
-.dv-choice-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
-.dv-choice-col { flex: 1 1 auto; }
-.dv-choice-col + .dv-choice-col { border-top: 1px solid var(--line); padding-top: 10px; }
-.dv-event-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
-.dv-event-item { flex: 1 1 auto; }
-.dv-event-item + .dv-event-item { border-top: 1px solid var(--line); padding-top: 10px; }
-.dv-event-item.main + .dv-event-item.main { border-top: 1px dashed var(--line); }
-
-.dv-empty-hint {
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-style: italic;
-  padding: 8px 4px;
-}
-
-/* Drop insert indicator — a thin accent line shown between cards during drag */
-.dv-insert-indicator {
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px;
-  margin: 1px 2px;
-  pointer-events: none;
-  flex-shrink: 0;
-}
-
-/* terrain chips inside deck viewer */
-.dv-terrain-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 13px;
-  font-family: var(--font-display);
-  padding: 2px 6px;
-  color: rgba(255,255,255,0.92);
-  margin-right: 3px;
-}
-.dv-terrain-chip.terrain-J { background: var(--terrain-J); }
-.dv-terrain-chip.terrain-M { background: var(--terrain-M); }
-.dv-terrain-chip.terrain-S { background: var(--terrain-S); }
-.dv-terrain-chip.terrain-W { background: var(--terrain-W); }
-.dv-terrain-chip.terrain-C { background: var(--terrain-C); }
-
-/* feb-row panels are extra tight */
-.feb-row .panel{
-  padding:7px 8px;
-}
-.feb-row .panel .panel-header{
-  margin-bottom:4px;
-}
-.feb-row .tracker-meta .sub{
-  font-size:13px;
-}
-
-/* ---- invader panel active state during invader phase ---- */
-.invader-panel-active{
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 1px var(--accent);
-  cursor: pointer;
-}
-.invader-panel-active:active{ background: var(--panel-raised); }
-
-/* highlight the active sub-phase slot label */
-.invader-slot .slot-name.slot-active{ color: var(--accent) !important; }
-.invader-slot .slot-name.slot-done{ color: var(--ink-faint) !important; }
-
-/* ---- invader pip tracks ---- */
-.invader-board-inner{
-  display: grid;
-  grid-template-columns: 28px 1fr 28px;
-  gap: 4px;
-  align-items: start;
-  height: 190px;
-}
-.invader-pip-track{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 0;
-  height: 100%;
-  overflow: hidden;
-  justify-content: flex-end;
-}
-
-/* base invader pip */
-.inv-pip{
-  width: 16px;
-  flex-shrink: 0;
-  border-radius: 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 8px;
-  font-weight: 700;
-  font-family: var(--font-display);
-  color: rgba(255,255,255,0.85);
-  text-shadow: 0 1px 1px rgba(0,0,0,0.4);
-  letter-spacing: -0.02em;
-  line-height: 1;
-  position: relative;
-}
-/* deck pips: face-down, uniform dark with stage label */
-.inv-pip-deck{
-  height: 12px;
-  background: var(--panel-raised);
-  border: 1px solid var(--ink-faint);
-  color: var(--ink-dim);
-  text-shadow: none;
-}
-/* reminder object: circular, smaller */
-.inv-pip-reminder{
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ink-dim);
-  border: 1px solid var(--accent);
-  flex-shrink: 0;
-  align-self: center;
-}
-/* discard pips: terrain colored, face-up */
-.inv-pip-discard{
-  height: 12px;
-}
-/* split pip for dual-terrain */
-.inv-pip.split{
-  overflow: hidden;
-  padding: 0;
-}
-.inv-pip-split-half{
-  flex: 1;
-  height: 100%;
-}
-/* escalate pip: hexagon via clip-path */
-.inv-pip-discard.escalate{
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-  border-radius: 2px;
-}
-/* Stage label on deck pips */
-.inv-pip-stage{
-  font-size: 12px;
-  font-weight: 600;
-  font-family: var(--font-display);
-  color: var(--ink);
-  /* text-shadow: 0 1px 1px rgba(0,0,0,0.5); */
-  line-height: 1;
-  transform: translateY(-10%);
-  display: inline-block;
-  pointer-events: none;
-}
-
-/* ---- fear widget (numeric only, no pip track) ---- */
-.fear-pip-widget{
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-rows: 72px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  border-radius: 6px;
-  overflow: hidden;
-  transition: --fear-accent 0.3s ease;
-}
-.fpc-center{
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  gap: 2px;
-}
-/* ---- fear widget side indicators (earned cards / remaining-per-tier) ---- */
-.fpc-side{
-  grid-row: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-  padding: 0 10px;
-}
-.fpc-earned{
-  grid-column: 1;
-}
-.fpc-earned-num{
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 28px;
-  color: var(--ink-dim);
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-  font-variant-numeric: tabular-nums;
-}
-.fpc-tiers{
-  grid-column: 3;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
-.fpc-tier-num{
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 1;
-  color: var(--ink-dim);
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  transition: color 0.3s ease;
-}
-.fpc-tier-num.ftc-current{
-  color: var(--fear-accent);
-}
-.fpc-tier-line{
-  width: 14px;
-  height: 1px;
-  background: var(--ink-faint);
-  opacity: 0.55;
-  margin: 2px 0;
-}
-.fpc-label{
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.fpc-count{
-  font-family: var(--font-display);
-  font-size: 54px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--fear-accent);
-  font-variant-numeric: tabular-nums;
-  transition: color 0.3s ease;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
-}
-.fpc-count .fpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
-.fpc-count .fpc-thresh{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
-.fpc-terror{
-  font-size: 14px;
-  color: var(--fear-accent);
-  letter-spacing: 0.06em;
-  transition: color 0.3s ease;
-}
-
-/* ---- blight widget (numeric only, no pip track) ---- */
-.blight-pip-widget{
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 72px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.bpc-center{
-  grid-column: 1;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  gap: 2px;
-}
-.bpc-label{
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.bpc-count{
-  font-family: var(--font-display);
-  font-size: 54px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--blight-accent);
-  font-variant-numeric: tabular-nums;
-  transition: color 0.3s ease;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
-}
-.bpc-count .bpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
-.bpc-count .bpc-total{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
-.bpc-status{
-  font-size: 14px;
-  color: var(--blight-accent);
-  letter-spacing: 0.06em;
-  transition: color 0.3s ease;
-}
-</style>
-</head>
-<body>
-
-<div id="loadError" class="load-error" role="alert" hidden></div>
-
-<div class="app" id="app" hidden>
-
-  <!-- ============================== SETUP SCREEN ============================== -->
-  <div class="setup-screen" id="setupScreen">
-    <h2>Spirit Island<br>Invader Board</h2>
-
-    <div class="field-group">
-      <label class="field-label">Player count</label>
-      <div class="player-count-row" id="playerCountRow"></div>
-    </div>
-
-    <div class="field-group">
-      <label class="field-label">Modules</label>
-      <div class="toggle-row">
-        <div class="toggle-label">Blight Cards</div>
-        <button class="switch on" id="toggleBlightCard" aria-pressed="false" aria-label="Toggle Blight Cards module"></button>
-      </div>
-      <div class="toggle-row">
-        <div class="toggle-label">Events</div>
-        <button class="switch on" id="toggleEvents" aria-pressed="false" aria-label="Toggle Events module"></button>
-      </div>
-    </div>
-
-    <div class="field-group">
-      <label class="field-label">Adversary</label>
-      <select id="adversarySelect"></select>
-    </div>
-
-    <div class="field-group" id="adversaryLevelGroup" style="display:none;">
-      <label class="field-label">Adversary Level</label>
-      <div class="player-count-row" id="adversaryLevelRow"></div>
-    </div>
-
-    <div class="field-group">
-      <button type="button" class="field-label deck-strings-toggle" id="deckStringsToggle" aria-expanded="false" style="display:flex; align-items:center; gap:6px; width:100%; background:none; border:none; padding:0; cursor:pointer; text-align:left;">
-        <span class="deck-strings-caret" id="deckStringsCaret">▸</span>
-        <span>Deck Setup Strings <span style="font-size:10px; text-transform:none; letter-spacing:0; color:var(--ink-faint);">(optional)</span></span>
-      </button>
-      <div style="display:none; flex-direction:column; gap:8px; margin-top:8px;" id="deckStringsBody">
-        <div>
-          <label style="display:block; font-size:11px; color:var(--ink-faint); margin-bottom:4px;">Event — <span style="font-weight:400;">· = random card | letter = special object | beginning of string = top of deck</span></label>
-          <input type="text" id="deckStringEvent" placeholder="e.g. ..f (blank = fully random)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;">
-        </div>
-        <div>
-          <label style="display:block; font-size:11px; color:var(--ink-faint); margin-bottom:4px;">Fear — <span style="font-weight:400;">three tiers separated by / | integer N = N random fear cards | . = random card | letter = special object</span></label>
-          <input type="text" id="deckStringFear" placeholder="e.g. 3/..a../5 (blank = standard)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;">
-        </div>
-        <div>
-          <label style="display:block; font-size:11px; color:var(--ink-faint); margin-bottom:4px;">Invader — <span style="font-weight:400;">1/2/3 = random stage N | C = Coastal | letter = special object</span></label>
-          <input type="text" id="deckStringInvader" placeholder="e.g. 1112C32333 (blank = standard)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;">
-        </div>
-      </div>
-    </div>
-
-    <button class="setup-cta" id="startGameBtn">Start Game</button>
-    <div class="resume-note" id="resumeNote" style="display:none;">
-      A saved game was found. <button id="resumeBtn">Resume it</button> or start fresh above.
-    </div>
-  </div>
-
-  <!-- ============================== GAME SCREEN ============================== -->
-  <div class="game-screen" id="gameScreen">
-
-    <div class="topbar">
-      <h1>Invader Board
-        <span class="sub" id="topbarSub">— players · adversary</span>
-      </h1>
-      <div class="topbar-actions">
-        <button class="btn-ghost" id="helpBtn" title="Help">❔</button>
-        <div class="dropdown-wrap" id="viewerDropdownWrap">
-          <button class="btn-ghost" id="viewerMenuBtn" title="View decks &amp; blight info" aria-haspopup="true" aria-expanded="false">🔍</button>
-          <div class="dropdown-menu" id="viewerMenu">
-            <button class="dropdown-item" id="menuFearDeck">Fear Deck</button>
-            <button class="dropdown-item" id="menuEventDeck">Event Deck</button>
-            <button class="dropdown-item" id="menuInvaderDeck">Invader Deck</button>
-            <button class="dropdown-item" id="menuBlightInfo">Blight Info</button>
-          </div>
-        </div>
-        <button class="btn-ghost" id="openLogBtn" title="View game log">Log</button>
-      </div>
-    </div>
-
-    <div class="panel" id="lossBanner" style="display:none; border-color:var(--blight); background:var(--blight-dim);">
-      <strong id="lossBannerText" style="color:#fff;"></strong>
-    </div>
-
-    <!-- phase stepper -->
-    <div class="stepper-panel" id="stepperPanel">
-      <div class="stepper" id="stepper"></div>
-    </div>
-
-    <div class="layout">
-      <!-- Only column now, haha -->
-      <div class="left-col">
-
-        <!-- fear / event / blight row -->
-        <div class="feb-row" id="febRow">
-
-          <!-- blight -->
-          <div class="panel" id="blightPanel">
-            <div class="panel-header">
-              <h2>Blight</h2>
-            </div>
-            <div class="blight-pip-widget" id="blightWidget">
-              <div class="bpc-center">
-                <div class="bpc-count">
-                  <span id="bpcNum">0</span><span class="bpc-slash">/</span><span class="bpc-total" id="bpcTotal">0</span>
-                </div>
-                <div class="bpc-status" id="bpcStatus">Healthy</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- events -->
-          <!-- <div class="panel" id="eventPanel">
-            <div class="panel-header">
-              <h2>Event</h2>
-            </div>
-            <div class="event-panel-inner">
-              <div>
-                <div class="event-pip-col" id="eventDeckTrack"></div>
-              </div>
-            </div>
-          </div> -->
-
-          <!-- fear -->
-          <div class="panel" id="fearPanel">
-            <div class="panel-header">
-              <h2>Fear</h2>
-            </div>
-            <div class="fear-pip-widget" id="fearWidget">
-              <div class="fpc-side fpc-earned" id="fpcEarned" title="Earned fear cards">
-                <span class="fpc-earned-num" id="fpcEarnedNum">0</span>
-              </div>
-              <div class="fpc-center">
-                <div class="fpc-count">
-                  <span id="fearPoolNum">0</span><span class="fpc-slash">/</span><span class="fpc-thresh" id="fpcThresh">4</span>
-                </div>
-                <div class="fpc-terror" id="terrorLevelStat">Terror I</div>
-              </div>
-              <div class="fpc-side fpc-tiers" id="fpcTiers" title="Fear cards remaining per terror level">
-                <span class="fpc-tier-num" id="ftcNum1">0</span>
-                <span class="fpc-tier-line"></span>
-                <span class="fpc-tier-num" id="ftcNum2">0</span>
-                <span class="fpc-tier-line"></span>
-                <span class="fpc-tier-num" id="ftcNum3">0</span>
-              </div>
-            </div>
-          </div>
-
-        </div><!-- /feb-row -->
-
-        <!-- invader board -->
-        <div class="panel" id="invaderPanel">
-          <div class="panel-header">
-            <h2>Invaders</h2>
-          </div>
-          <div class="invader-board-inner">
-            <!-- discard track (left) -->
-            <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
-            <!-- card slots (centre) -->
-            <div class="invader-slots">
-              <div class="invader-slot ravage">
-                <span class="slot-name">Ravage</span>
-                <div id="ravageSlot"></div>
-              </div>
-              <div class="invader-slot build">
-                <span class="slot-name">Build</span>
-                <div id="buildSlot"></div>
-              </div>
-              <div class="invader-slot explore">
-                <span class="slot-name">Explore</span>
-                <div id="exploreSlot"></div>
-              </div>
-            </div>
-            <!-- deck track (right) -->
-            <div class="invader-pip-track" id="invaderDeckTrack" aria-label="Invader deck"></div>
-          </div>
-
-      </div>
-      <!-- adversary extra loss condition -->
-      <div class="panel" id="adversaryLossPanel" style="display:none;">
-        <div class="panel-header" style="margin-bottom:6px;">
-          <h2 style="color:var(--blight);">⚠ Extra Loss Condition</h2>
-        </div>
-        <div id="adversaryLossText" style="font-size:14px; color:var(--ink-dim); line-height:1.5;"></div>
-      </div>
-
-      <!-- RIGHT COLUMN -->
-      <div class="right-col">
-      </div>
-    </div>
-
-  </div>
-
-</div>
-
-<!-- ============================== FEAR CARD MODAL ============================== -->
-<div class="modal-overlay" id="fearModalOverlay">
-  <div class="modal" id="fearModalBox" role="dialog" aria-modal="true" aria-label="Fear card effects"></div>
-</div>
-
-<!-- ============================== EVENT CARD MODAL ============================== -->
-<div class="modal-overlay" id="eventModalOverlay">
-  <div class="modal" id="eventModalBox" role="dialog" aria-modal="true" aria-label="Event card effects"></div>
-</div>
-
-<!-- ============================== BLIGHT CARD MODAL ============================== -->
-<div class="modal-overlay" id="blightModalOverlay">
-  <div class="modal" id="blightModalBox" role="dialog" aria-modal="true" aria-label="Blight card effects"></div>
-</div>
-
-<!-- ============================== ESCALATION MODAL ============================== -->
-<div class="modal-overlay" id="escalationModalOverlay">
-  <div class="modal" id="escalationModalBox" role="dialog" aria-modal="true" aria-label="Adversary escalation effect"></div>
-</div>
-
-<!-- ============================== REMINDER MODAL ============================== -->
-<div class="modal-overlay" id="reminderModalOverlay">
-  <div class="modal" id="reminderModalBox" role="dialog" aria-modal="true" aria-label="Reminder"></div>
-</div>
-
-<!-- ============================== FEAR DECK VIEWER MODAL ============================== -->
-<div class="modal-overlay deck-viewer-overlay" id="fearInfoModalOverlay">
-  <div class="deck-viewer-modal" id="fearInfoModalBox" role="dialog" aria-modal="true" aria-label="Fear deck viewer">
-    <div class="dv-header">
-      <span class="dv-title">Fear Deck</span>
-      <div class="dv-threshold-control" id="dvThresholdControl">
-        <button class="dv-threshold-btn" id="dvThresholdMinus" aria-label="Decrease fear threshold">−</button>
-        <span class="dv-threshold-label">Threshold <span id="dvThresholdValue">4</span></span>
-        <button class="dv-threshold-btn" id="dvThresholdPlus" aria-label="Increase fear threshold">+</button>
-      </div>
-      <button class="dv-close" id="fearInfoModalClose" aria-label="Close">✕</button>
-    </div>
-    <div class="dv-columns">
-      <div class="dv-col" id="dvFearDeck">
-        <div class="dv-col-label">Deck</div>
-        <div class="dv-card-list" id="dvFearDeckList" data-zone="fearDeck"></div>
-      </div>
-      <div class="dv-col" id="dvFearRight">
-        <div class="dv-col-label">Earned</div>
-        <div class="dv-card-list" id="dvFearEarnedList" data-zone="fearEarned"></div>
-        <div class="dv-col-label dv-col-label-earned">Discard</div>
-        <div class="dv-card-list" id="dvFearDiscardList" data-zone="fearDiscard"></div>
-      </div>
-    </div>
-    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
-  </div>
-</div>
-
-<!-- ============================== BLIGHT LONG-PRESS MODAL ============================== -->
-<div class="modal-overlay" id="blightInfoModalOverlay">
-  <div class="modal" id="blightInfoModalBox">
-    <div class="fc-effect-row is-active">
-      <div class="fc-effect-level" style="color: var(--blight-accent);">INFO</div>
-      <div class="fc-effect-text">Blight info (not yet implemented)</div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================== HELP MODAL ============================== -->
-<div class="modal-overlay" id="helpModalOverlay">
-  <div class="modal" id="helpModalBox" role="dialog" aria-modal="true" aria-label="Help">
-    <div class="fc-modal-title">
-      <span class="dv-title">How to Use This Board</span>
-    </div>
-    <div style="padding:16px 18px; font-size:14px; line-height:1.5; color:var(--ink);">
-      <ul style="margin:0; padding-left:18px;">
-        <li style="margin-bottom:8px;"><strong>Phase bar:</strong> tap to advance.</li>
-        <li style="margin-bottom:8px;"><strong>Fear panel:</strong> tap or swipe/scroll up to add fear. Swipe/scroll down to remove.</li>
-        <li style="margin-bottom:8px;"><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
-        <li style="margin-bottom:8px;"><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>
-        <li style="margin-bottom:8px;"><strong>Invader panel:</strong> tap anywhere to advance the Ravage/Build/Explore sub-phase.</li>
-        <li style="margin-bottom:8px;"><strong>🔍 menu:</strong> view/manipulate the Fear, Event, or Invader decks; adjust the Fear pool; or view the Blight card. Inside deck viewer, tap to peek at a card; drag and drop to move cards.</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
-<!-- ============================== EVENT DECK VIEWER MODAL ============================== -->
-<div class="modal-overlay deck-viewer-overlay" id="eventDeckViewerOverlay">
-  <div class="deck-viewer-modal" id="eventDeckViewerBox" role="dialog" aria-modal="true" aria-label="Event deck viewer">
-    <div class="dv-header">
-      <span class="dv-title">Event Deck</span>
-      <button class="dv-close" id="eventDeckViewerClose" aria-label="Close">✕</button>
-    </div>
-    <div class="dv-columns">
-      <div class="dv-col">
-        <div class="dv-col-label">Deck</div>
-        <div class="dv-card-list" id="dvEventDeckList" data-zone="eventDeck"></div>
-      </div>
-      <div class="dv-col">
-        <div class="dv-col-label">Discard</div>
-        <div class="dv-card-list" id="dvEventDiscardList" data-zone="eventDiscard"></div>
-      </div>
-    </div>
-    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
-  </div>
-</div>
-
-<!-- ============================== INVADER DECK VIEWER MODAL ============================== -->
-<div class="modal-overlay deck-viewer-overlay" id="invaderDeckViewerOverlay">
-  <div class="deck-viewer-modal" id="invaderDeckViewerBox" role="dialog" aria-modal="true" aria-label="Invader deck viewer">
-    <div class="dv-header">
-      <span class="dv-title">Invader Deck</span>
-      <button class="dv-close" id="invaderDeckViewerClose" aria-label="Close">✕</button>
-    </div>
-    <div class="dv-columns">
-      <div class="dv-col">
-        <div class="dv-col-label">Deck</div>
-        <div class="dv-card-list" id="dvInvaderDeckList" data-zone="invaderDeck"></div>
-        <div class="dv-col-label dv-col-label-earned">Unused</div>
-        <div class="dv-card-list" id="dvInvaderUnusedList" data-zone="invaderUnused"></div>
-      </div>
-      <div class="dv-col" id="dvInvaderRight">
-        <div class="dv-col-label">Explore</div>
-        <div class="dv-card-list" id="dvInvaderExploreList" data-zone="invaderExplore"></div>
-        <div class="dv-col-label dv-col-label-earned">Build</div>
-        <div class="dv-card-list" id="dvInvaderBuildList" data-zone="invaderBuild"></div>
-        <div class="dv-col-label dv-col-label-earned">Ravage</div>
-        <div class="dv-card-list" id="dvInvaderRavageList" data-zone="invaderRavage"></div>
-        <div class="dv-col-label dv-col-label-earned">Discard</div>
-        <div class="dv-card-list" id="dvInvaderDiscardList" data-zone="invaderDiscard"></div>
-      </div>
-    </div>
-    <div class="dv-hint">Tap to peek · Hold &amp; drag to move</div>
-  </div>
-</div>
-
-<!-- ============================== SETUP EXPLORE MODAL ============================== -->
-<div class="modal-overlay" id="setupExploreModalOverlay">
-  <div class="modal" id="setupExploreModalBox" style="cursor: pointer; text-align: center; max-width: 185px;">
-    <div class="fc-effect-row is-active" style="flex-direction: column; align-items: center; padding: 24px;">
-      <div class="fc-effect-level" style="color: var(--accent); font-size: 12px; margin-bottom: 12px; letter-spacing: 0.15em;">INITIAL<br>EXPLORE</div>
-      <div id="setupExploreCardDisplay" style="margin-bottom: 16px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================== LOG MODAL ============================== -->
-<div class="modal-overlay deck-viewer-overlay" id="logModalOverlay">
-  <div class="deck-viewer-modal" id="logModalBox" role="dialog" aria-modal="true" aria-label="Game log">
-    <div class="dv-header">
-      <span class="dv-title">Game Log</span>
-      <button class="dv-close" id="logModalClose" aria-label="Close">✕</button>
-    </div>
-    <div style="flex:1; overflow-y:auto; padding:8px 12px; min-height:0; -webkit-overflow-scrolling:touch;">
-      <div class="log-list" id="logList" style="max-height:none;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- SVG ClipPath for Rounded Hexagons -->
-<svg width="0" height="0" style="position: absolute;">
-  <defs>
-    <clipPath id="roundedHexClip" clipPathUnits="objectBoundingBox">
-      <path d="M 0.3,0.02 L 0.7,0.02 C 0.75,0.02 0.79,0.05 0.82,0.1 L 0.97,0.46 C 0.99,0.48 0.99,0.52 0.97,0.54 L 0.82,0.9 C 0.79,0.95 0.75,0.98 0.7,0.98 L 0.3,0.98 C 0.25,0.98 0.21,0.95 0.18,0.9 L 0.03,0.54 C 0.01,0.52 0.01,0.48 0.03,0.46 L 0.18,0.1 C 0.21,0.05 0.25,0.02 0.3,0.02 Z" />
-    </clipPath>
-  </defs>
-</svg>
-
-<script>
 'use strict';
 
 // Loaded from spirit-island-data.json before the app is initialized.
@@ -1605,16 +44,13 @@ let state = null;
 // marked peeked once freshState() has a peekedCards map to write into.
 let _pendingPeekCards = [];
 
-function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel, deckStrings){
+function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel){
   _pendingPeekCards = [];
   const lvlCfg = adversaryLevelConfig(adversaryIndex, adversaryLevel || 0);
 
-  const ui = deckStrings || { event: '', fear: '', invader: '' };
-
-  // UI field takes priority; the adversary level's field is the fallback; empty = standard random build.
-  const invaderStr = (ui.invader || '').trim() || (lvlCfg.invader || '').trim();
-  const fearStr    = (ui.fear    || '').trim() || (lvlCfg.fear    || '').trim();
-  const eventStr   = (ui.event   || '').trim() || (lvlCfg.event   || '').trim();
+  const invaderStr = (lvlCfg.invader || '').trim();
+  const fearStr    = (lvlCfg.fear    || '').trim();
+  const eventStr   = (lvlCfg.event   || '').trim();
 
   // Build invader deck
   const invaderResult = invaderStr
@@ -1942,10 +378,6 @@ function loadState(){
     return null;
   }
 }
-function clearState(){
-  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
-}
-
 /* ---------- logging ---------- */
 
 // Wraps any .escalate hex-clipped terrain element with an ink-colored
@@ -2013,22 +445,19 @@ function showSetupExploreModal(card) {
   applyHexOutlines(display);
 }
 
-function startNewGame(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel, deckStrings){
+function startNewGame(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel){
   const adversary = getAdversary(adversaryIndex);
   const lvlCfg = adversaryLevelConfig(adversaryIndex, adversaryLevel || 0);
-  const ui = deckStrings || { event: '', fear: '', invader: '' };
-
-  // Resolve effective strings (UI overrides the adversary level's default)
-  const effectiveEvent   = (ui.event   || '').trim() || (lvlCfg.event   || '').trim();
-  const effectiveFear    = (ui.fear    || '').trim() || (lvlCfg.fear    || '').trim();
-  const effectiveInvader = (ui.invader || '').trim() || (lvlCfg.invader || '').trim();
+  const effectiveEvent   = (lvlCfg.event   || '').trim();
+  const effectiveFear    = (lvlCfg.fear    || '').trim();
+  const effectiveInvader = (lvlCfg.invader || '').trim();
 
   const err = validateDeckStrings(effectiveEvent, effectiveFear, effectiveInvader);
   if (err) {
     alert('Deck setup error:\n\n' + err);
     return;
   }
-  state = freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel, ui);
+  state = freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel);
   applyPendingPeeks(state);
 
   if(useBlightCard && state.blightCardDeck.length){
@@ -2545,7 +974,6 @@ function renderAll(){
   renderInvaderBoard();
   renderFear();
   renderBlight();
-  // renderEvent();
   renderLog();
   renderAdversaryLossPanel();
 }
@@ -2803,41 +1231,6 @@ function renderBlight(){
   el('blightPanel').classList.toggle('invader-panel-active', isBlightPhase);
 }
 
-// function renderEvent(){
-  // const panel = el('eventPanel');
-  // const row = el('febRow');
-  // if(!state.useEvents){
-  //   panel.style.display = 'none';
-  //   row.classList.add('no-event');
-  //   return;
-  // }
-  // panel.style.display = 'block';
-  // row.classList.remove('no-event');
-
-  // // Highlight the event panel if it's the event phase
-  // const isEventPhase = PHASES[state.phaseIndex].key === 'event';
-  // panel.classList.toggle('invader-panel-active', isEventPhase);
-
-  // // Render top-6 event deck pips
-  // const track = el('eventDeckTrack');
-  // if(track){
-  //   track.innerHTML = '';
-  //   const visible = state.eventDeck.slice(0, 6);
-  //   visible.forEach(card => {
-  //     let pip;
-  //     if(card.reminder){
-  //       pip = document.createElement('div');
-  //       pip.className = 'event-pip-reminder';
-  //     } else {
-  //       pip = document.createElement('div');
-  //       pip.className = 'event-pip' + (card.known ? ' known' : '');
-  //       if (!card.known && dvIsPeeked(card)) pip.style.border = '1px solid var(--accent)';
-  //     }
-  //     track.appendChild(pip);
-  //   });
-  // }
-// }
-
 function wireLogToggle(){
   // Now opens the log modal instead of toggling inline
   el('openLogBtn').addEventListener('click', () => {
@@ -2880,35 +1273,57 @@ function renderAdversaryLossPanel(){
    MODALS
    ==================================================================== */
 
+function appendModalTitle(box, title, color){
+  if(!title) return;
+  const header = document.createElement('div');
+  header.className = 'fc-modal-title';
+  header.textContent = title;
+  if(color) header.style.color = color;
+  box.appendChild(header);
+}
+
+function createModalLabel(text, className, color, useHTML = false){
+  const label = document.createElement('div');
+  label.className = className;
+  if(color) label.style.color = color;
+  label[useHTML ? 'innerHTML' : 'textContent'] = text;
+  return label;
+}
+
+function createModalEffectText(text, emptyText, useHTML = true){
+  const effect = document.createElement('div');
+  effect.className = 'fc-effect-text';
+  effect[useHTML ? 'innerHTML' : 'textContent'] = text || emptyText;
+  if(!text) effect.classList.add('empty');
+  return effect;
+}
+
+function createModalEffectRow({
+  level, title, text, emptyText, levelColor, titleColor,
+  levelAsHTML = false, titleAsHTML = false, textAsHTML = true, active = true
+}){
+  const row = document.createElement('div');
+  row.className = 'fc-effect-row' + (active ? ' is-active' : '');
+  if(level !== undefined) row.appendChild(createModalLabel(level, 'fc-effect-level', levelColor, levelAsHTML));
+  if(title !== undefined) row.appendChild(createModalLabel(title, 'fc-effect-title', titleColor, titleAsHTML));
+  row.appendChild(createModalEffectText(text, emptyText, textAsHTML));
+  return row;
+}
+
 function openFearModal(card){
   const box = el('fearModalBox');
   box.innerHTML = '';
 
-  // Title header
-  if (card.title) {
-    const hdr = document.createElement('div');
-    hdr.className = 'fc-modal-title';
-    hdr.textContent = card.title;
-    box.appendChild(hdr);
-  }
-
-  ['I','II','III'].forEach((lbl, i) => {
-    if (i + 1 === state.terrorLevel) {
-      const row = document.createElement('div');
-      row.className = 'fc-effect-row is-active';
-      const lvEl = document.createElement('div');
-      lvEl.className = 'fc-effect-level';
-      lvEl.style.color = 'var(--accent)';
-      lvEl.textContent = lbl;
-      const txt = document.createElement('div');
-      txt.className = 'fc-effect-text';
-      const effect = card.effects[i+1];
-      txt.textContent = effect ? effect : '(no effect text)';
-      if (!effect) txt.classList.add('empty');
-      row.appendChild(lvEl); row.appendChild(txt);
-      box.appendChild(row);
-    }
-  });
+  appendModalTitle(box, card.title);
+  const level = ['I', 'II', 'III'][state.terrorLevel - 1];
+  const effect = card.effects[state.terrorLevel];
+  box.appendChild(createModalEffectRow({
+    level,
+    levelColor: 'var(--accent)',
+    text: effect,
+    emptyText: '(no effect text)',
+    textAsHTML: false
+  }));
 
   const dots = document.createElement('div');
   dots.className = 'fc-modal-dots';
@@ -2981,13 +1396,7 @@ function renderEventModalParts(card){
   const box = el('eventModalBox');
   box.innerHTML = '';
 
-  // Title header
-  if (card.title) {
-    const hdr = document.createElement('div');
-    hdr.className = 'fc-modal-title';
-    hdr.textContent = card.title;
-    box.appendChild(hdr);
-  }
+  appendModalTitle(box, card.title);
 
   const isChoice = card.main[0] === 'Choice';
   const mainRows = eventCardMainRows(card);
@@ -3001,51 +1410,35 @@ function renderEventModalParts(card){
     mainRows.forEach(r => {
       const col = document.createElement('div');
       col.className = 'fc-choice-col';
-      const t = document.createElement('div');
-      t.className = 'fc-effect-title';
-      t.style.color = 'var(--accent)';
-      t.innerHTML = r.title;
-      const txt = document.createElement('div');
-      txt.className = 'fc-effect-text';
-      txt.innerHTML = r.text ? r.text : '(no text entered yet)';
-      if (!r.text) txt.classList.add('empty');
-      col.appendChild(t); col.appendChild(txt);
+      col.appendChild(createModalLabel(r.title, 'fc-effect-title', 'var(--accent)', true));
+      col.appendChild(createModalEffectText(r.text, '(no text entered yet)'));
       wrap.appendChild(col);
     });
     box.appendChild(wrap);
   } else {
     const r = mainRows[0] || { title: '', text: '' };
-    const row = document.createElement('div');
-    row.className = 'fc-effect-row' + (eventModalPartIndex === 0 ? ' is-active' : '');
-    const t = document.createElement('div');
-    t.className = 'fc-effect-title';
-    t.style.color = 'var(--accent)';
-    t.innerHTML = r.title;
-    const txt = document.createElement('div');
-    txt.className = 'fc-effect-text';
-    txt.innerHTML = r.text ? r.text : '(no text entered yet)';
-    if (!r.text) txt.classList.add('empty');
-    row.appendChild(t); row.appendChild(txt);
-    box.appendChild(row);
+    box.appendChild(createModalEffectRow({
+      title: r.title,
+      titleColor: 'var(--accent)',
+      titleAsHTML: true,
+      text: r.text,
+      emptyText: '(no text entered yet)',
+      active: eventModalPartIndex === 0
+    }));
   }
 
   // Non-main effects: highlighted one at a time after the main row.
   // Ignore any keys that start with an underscore (private/internal keys).
   nonMainKeys.filter(k => !k.startsWith('_')).forEach((key, i) => {
     const text = card[key];
-    const row = document.createElement('div');
-    row.className = 'fc-effect-row' + (eventModalPartIndex === i + 1 ? ' is-active' : '');
-    const t = document.createElement('div');
-    t.className = 'fc-effect-title';
-    t.style.color = 'var(--accent)';
-    t.innerHTML = key;
-    const txt = document.createElement('div');
-    txt.className = 'fc-effect-text';
-    txt.innerHTML = text ? text : '(no text entered yet)';
-    if (!text) txt.classList.add('empty');
-    row.appendChild(t);
-    row.appendChild(txt);
-    box.appendChild(row);
+    box.appendChild(createModalEffectRow({
+      title: key,
+      titleColor: 'var(--accent)',
+      titleAsHTML: true,
+      text,
+      emptyText: '(no text entered yet)',
+      active: eventModalPartIndex === i + 1
+    }));
   });
 }
 
@@ -3067,26 +1460,13 @@ function openBlightModal(card, displayText = null){
   const box = el('blightModalBox');
   box.innerHTML = '';
 
-  // Title header
-  if (card.title) {
-    const hdr = document.createElement('div');
-    hdr.className = 'fc-modal-title';
-    // hdr.style.color = 'var(--blight)';
-    hdr.textContent = card.title;
-    box.appendChild(hdr);
-  }
-
-  const row = document.createElement('div');
-  row.className = 'fc-effect-row is-active';
-  const txt = document.createElement('div');
-  txt.className = 'fc-effect-text';
-
   // Use override displayText if provided (for ongoing phase modal), fallback to card.effect (for initial track empty)
   const textToDisplay = displayText !== null ? displayText : card.effect;
-  txt.innerHTML = textToDisplay ? textToDisplay : '(no effect text entered yet)';
-  if(!textToDisplay) txt.classList.add('empty');
-  row.appendChild(txt);
-  box.appendChild(row);
+  appendModalTitle(box, card.title);
+  box.appendChild(createModalEffectRow({
+    text: textToDisplay,
+    emptyText: '(no effect text entered yet)'
+  }));
   el('blightModalOverlay').classList.add('visible');
 }
 
@@ -3097,30 +1477,14 @@ function openBlightInfoModal(){
 
   if(!card || !card.flipped){
     // Not yet flipped: just show "HEALTHY", no card details.
-    // const row = document.createElement('div');
-    // row.className = 'fc-effect-row is-active';
-    const level = document.createElement('div');
-    level.className = 'fc-modal-title';
-    level.style.color = 'var(--blight-healthy)';
-    level.textContent = 'HEALTHY';
-    // row.appendChild(level);
-    box.appendChild(level);
+    appendModalTitle(box, 'HEALTHY', 'var(--blight-healthy)');
   } else {
     // Flipped: show the same title + effect text as the flip-moment modal.
-    if(card.title){
-      const hdr = document.createElement('div');
-      hdr.className = 'fc-modal-title';
-      hdr.textContent = card.title;
-      box.appendChild(hdr);
-    }
-    const row = document.createElement('div');
-    row.className = 'fc-effect-row is-active';
-    const txt = document.createElement('div');
-    txt.className = 'fc-effect-text';
-    txt.innerHTML = card.effect ? card.effect : '(no effect text entered yet)';
-    if(!card.effect) txt.classList.add('empty');
-    row.appendChild(txt);
-    box.appendChild(row);
+    appendModalTitle(box, card.title);
+    box.appendChild(createModalEffectRow({
+      text: card.effect,
+      emptyText: '(no effect text entered yet)'
+    }));
   }
 
   el('blightInfoModalOverlay').classList.add('visible');
@@ -3139,17 +1503,14 @@ function openEscalationModal(){
 
   const box = el('escalationModalBox');
   box.innerHTML = '';
-  const row = document.createElement('div');
-  row.className = 'fc-effect-row is-active';
-  const lvEl = document.createElement('div');
-  lvEl.className = 'fc-effect-level';
-  lvEl.style.color = 'var(--ravage)';
-  lvEl.innerHTML = 'ESCALATE';
-  const txt = document.createElement('div');
-  txt.className = 'fc-effect-text';
-  txt.innerHTML = displayText;
-  row.appendChild(lvEl); row.appendChild(txt);
-  box.appendChild(row);
+  box.appendChild(createModalEffectRow({
+    level: 'ESCALATE',
+    levelColor: 'var(--ravage)',
+    levelAsHTML: true,
+    text: displayText,
+    emptyText: '(no escalation text)',
+    textAsHTML: true
+  }));
   el('escalationModalOverlay').classList.add('visible');
 }
 
@@ -3166,19 +1527,14 @@ function openReminderModal(card, callback){
   _reminderCallback = callback || null;
   const box = el('reminderModalBox');
   box.innerHTML = '';
-  const row = document.createElement('div');
-  row.className = 'fc-effect-row is-active';
-  const lvEl = document.createElement('div');
-  lvEl.className = 'fc-effect-level';
-  lvEl.style.color = 'var(--accent)';
-  lvEl.innerHTML = card.label || 'NOTE';
-  const txt = document.createElement('div');
-  txt.className = 'fc-effect-text';
-  txt.innerHTML = card.text || '(no reminder text)';
-  if(!card.text) txt.classList.add('empty');
-  row.appendChild(lvEl);
-  row.appendChild(txt);
-  box.appendChild(row);
+  box.appendChild(createModalEffectRow({
+    level: card.label || 'NOTE',
+    levelColor: 'var(--accent)',
+    levelAsHTML: true,
+    text: card.text,
+    emptyText: '(no reminder text)',
+    textAsHTML: true
+  }));
   el('reminderModalOverlay').classList.add('visible');
 }
 
@@ -3240,17 +1596,53 @@ function dvSetPeeked(card) {
 
 /* ---------- render helpers ---------- */
 
+function dvCreateCardShell(card, zone, index, isDiscard, peeked){
+  const cardEl = document.createElement('div');
+  cardEl.className = 'dv-card ' + (isDiscard ? 'dv-discard-card' : (peeked ? 'dv-revealed' : 'dv-hidden'));
+  cardEl.dataset.zone = zone;
+  cardEl.dataset.index = index;
+
+  const header = document.createElement('div');
+  header.className = 'dv-card-top';
+  cardEl.appendChild(header);
+  return { cardEl, header };
+}
+
+function dvAppendPeekableHeader(header, card, peeked, isDiscard, peekLabel = 'peeked'){
+  const idEl = document.createElement('span');
+  idEl.className = 'dv-card-id';
+  if(card.reminder){
+    idEl.textContent = '📌 ' + (card.label || 'Reminder');
+  } else {
+    idEl.textContent = cardDisplayName(card, peeked);
+  }
+  header.appendChild(idEl);
+
+  if(card.reminder) return;
+  if(!peeked){
+    const tapHint = document.createElement('span');
+    tapHint.style.cssText = 'font-size:10px;color:var(--ink-faint);margin-left:auto;';
+    tapHint.textContent = 'tap to peek';
+    header.appendChild(tapHint);
+  } else if(!isDiscard){
+    const tag = document.createElement('span');
+    tag.className = 'dv-peek-tag';
+    tag.textContent = peekLabel;
+    header.appendChild(tag);
+  }
+}
+
+function dvCreateCardBody(card, isDiscard){
+  const body = document.createElement('div');
+  const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
+  body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+  return body;
+}
+
 function dvMakeInvaderCardEl(card, zone, index) {
-  const div = document.createElement('div');
   const isDiscard = zone === 'invaderDiscard' || zone === 'invaderRavage' || zone === 'invaderBuild' || zone === 'invaderExplore';
   const peeked = dvIsPeeked(card);
-
-  div.className = 'dv-card ' + (isDiscard ? 'dv-discard-card' : (peeked ? 'dv-revealed' : 'dv-hidden'));
-  div.dataset.zone = zone;
-  div.dataset.index = index;
-
-  const top = document.createElement('div');
-  top.className = 'dv-card-top';
+  const { cardEl, header } = dvCreateCardShell(card, zone, index, isDiscard, peeked);
 
   // Stage badge
   if (!card.reminder) {
@@ -3260,7 +1652,7 @@ function dvMakeInvaderCardEl(card, zone, index) {
     badge.style.background = stage === 'I' ? 'var(--accent)' : stage === 'II' ? 'var(--build)' : 'var(--ravage)';
     badge.style.color = '#fff';
     badge.textContent = stage;
-    top.appendChild(badge);
+    header.appendChild(badge);
   }
 
   if (isDiscard || peeked) {
@@ -3269,7 +1661,7 @@ function dvMakeInvaderCardEl(card, zone, index) {
       const idEl = document.createElement('span');
       idEl.className = 'dv-card-id';
       idEl.textContent = '📌 ' + (card.label || 'Reminder');
-      top.appendChild(idEl);
+      header.appendChild(idEl);
     } else {
       const terrains = Array.isArray(card.terrain) ? card.terrain : [card.terrain];
       const chipWrap = document.createElement('span');
@@ -3280,19 +1672,19 @@ function dvMakeInvaderCardEl(card, zone, index) {
         chip.textContent = t;
         chipWrap.appendChild(chip);
       });
-      top.appendChild(chipWrap);
+      header.appendChild(chipWrap);
       if (card.escalate) {
         const esc = document.createElement('span');
         esc.style.cssText = 'font-size:10px;color:var(--ravage);margin-left:auto;flex-shrink:0;';
         esc.textContent = 'ESC';
-        top.appendChild(esc);
+        header.appendChild(esc);
       }
     }
     if (!isDiscard && peeked) {
       const tag = document.createElement('span');
       tag.className = 'dv-peek-tag';
       tag.textContent = 'peeked';
-      top.appendChild(tag);
+      header.appendChild(tag);
     }
   } else {
     // Hidden
@@ -3300,25 +1692,21 @@ function dvMakeInvaderCardEl(card, zone, index) {
     idEl.className = 'dv-card-id';
     idEl.style.color = 'var(--ink-faint)';
     idEl.textContent = card.reminder ? '📌 Reminder' : ('Stage ' + card.id.split('-')[0]);
-    top.appendChild(idEl);
+    header.appendChild(idEl);
     const tapHint = document.createElement('span');
     tapHint.style.cssText = 'font-size:10px;color:var(--ink-faint);margin-left:auto;';
     tapHint.textContent = 'tap to peek';
-    top.appendChild(tapHint);
+    header.appendChild(tapHint);
   }
-
-  div.appendChild(top);
 
   // Reminder body (always shown)
   if (card.reminder && (isDiscard || peeked)) {
-    const body = document.createElement('div');
-    const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
-    body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+    const body = dvCreateCardBody(card, isDiscard);
     body.textContent = card.text || '(no text)';
-    div.appendChild(body);
+    cardEl.appendChild(body);
   }
 
-  return div;
+  return cardEl;
 }
 
 function dvMakeFearCardEl(card, zone, index) {
@@ -3347,45 +1735,12 @@ function dvMakeFearCardEl(card, zone, index) {
   const isEarned = zone === 'fearEarned';
   const peeked = isDiscard || dvIsPeeked(card);
 
-  const div = document.createElement('div');
-  div.className = 'dv-card ' + (isDiscard ? 'dv-discard-card' : (peeked ? 'dv-revealed' : 'dv-hidden'));
-  div.dataset.zone = zone;
-  div.dataset.index = index;
-
-  const top = document.createElement('div');
-  top.className = 'dv-card-top';
-
-  if (card.reminder) {
-    const idEl = document.createElement('span');
-    idEl.className = 'dv-card-id';
-    idEl.textContent = '📌 ' + (card.label || 'Reminder');
-    top.appendChild(idEl);
-  } else {
-    const idEl = document.createElement('span');
-    idEl.className = 'dv-card-id';
-    idEl.textContent = cardDisplayName(card, peeked);
-    top.appendChild(idEl);
-
-    if (!peeked) {
-      const tapHint = document.createElement('span');
-      tapHint.style.cssText = 'font-size:10px;color:var(--ink-faint);margin-left:auto;';
-      tapHint.textContent = 'tap to peek';
-      top.appendChild(tapHint);
-    } else if (!isDiscard) {
-      const tag = document.createElement('span');
-      tag.className = 'dv-peek-tag';
-      tag.textContent = isEarned ? 'earned' : 'peeked';
-      top.appendChild(tag);
-    }
-  }
-
-  div.appendChild(top);
+  const { cardEl, header } = dvCreateCardShell(card, zone, index, isDiscard, peeked);
+  dvAppendPeekableHeader(header, card, peeked, isDiscard, isEarned ? 'earned' : 'peeked');
 
   // Expandable effects body
   if (!card.reminder && peeked) {
-    const body = document.createElement('div');
-    const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
-    body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+    const body = dvCreateCardBody(card, isDiscard);
     [1, 2, 3].forEach(tier => {
       const row = document.createElement('div');
       row.className = 'dv-effect-row';
@@ -3398,61 +1753,26 @@ function dvMakeFearCardEl(card, zone, index) {
       row.appendChild(lbl); row.appendChild(txt);
       body.appendChild(row);
     });
-    div.appendChild(body);
+    cardEl.appendChild(body);
   } else if (card.reminder && peeked) {
-    const body = document.createElement('div');
-    const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
-    body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+    const body = dvCreateCardBody(card, isDiscard);
     body.textContent = card.text || '(no text)';
-    div.appendChild(body);
+    cardEl.appendChild(body);
   }
 
-  return div;
+  return cardEl;
 }
 
 function dvMakeEventCardEl(card, zone, index) {
   const isDiscard = zone === 'eventDiscard';
   const peeked = isDiscard || dvIsPeeked(card);
 
-  const div = document.createElement('div');
-  div.className = 'dv-card ' + (isDiscard ? 'dv-discard-card' : (peeked ? 'dv-revealed' : 'dv-hidden'));
-  div.dataset.zone = zone;
-  div.dataset.index = index;
-
-  const top = document.createElement('div');
-  top.className = 'dv-card-top';
-
-  if (card.reminder) {
-    const idEl = document.createElement('span');
-    idEl.className = 'dv-card-id';
-    idEl.textContent = '📌 ' + (card.label || 'Reminder');
-    top.appendChild(idEl);
-  } else {
-    const idEl = document.createElement('span');
-    idEl.className = 'dv-card-id';
-    idEl.textContent = cardDisplayName(card, peeked);
-    top.appendChild(idEl);
-
-    if (!peeked) {
-      const tapHint = document.createElement('span');
-      tapHint.style.cssText = 'font-size:10px;color:var(--ink-faint);margin-left:auto;';
-      tapHint.textContent = 'tap to peek';
-      top.appendChild(tapHint);
-    } else if (!isDiscard) {
-      const tag = document.createElement('span');
-      tag.className = 'dv-peek-tag';
-      tag.textContent = 'peeked';
-      top.appendChild(tag);
-    }
-  }
-
-  div.appendChild(top);
+  const { cardEl, header } = dvCreateCardShell(card, zone, index, isDiscard, peeked);
+  dvAppendPeekableHeader(header, card, peeked, isDiscard);
 
   // Parts body
   if (!card.reminder && peeked) {
-    const body = document.createElement('div');
-    const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
-    body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+    const body = dvCreateCardBody(card, isDiscard);
 
     const col = document.createElement('div');
     col.className = 'dv-event-group';
@@ -3491,16 +1811,14 @@ function dvMakeEventCardEl(card, zone, index) {
       col.appendChild(row);
     });
     body.appendChild(col);
-    div.appendChild(body);
+    cardEl.appendChild(body);
   } else if (card.reminder && peeked) {
-    const body = document.createElement('div');
-    const isCollapsed = isDiscard && dvCollapsedDiscards.has(dvCardKey(card));
-    body.className = 'dv-card-body' + (isCollapsed ? '' : ' expanded');
+    const body = dvCreateCardBody(card, isDiscard);
     body.innerHTML = card.text || '(no text)';
-    div.appendChild(body);
+    cardEl.appendChild(body);
   }
 
-  return div;
+  return cardEl;
 }
 
 /* ---------- populate lists ---------- */
@@ -3520,79 +1838,43 @@ function dvPopulate(listEl, cards, zone, makeCardEl) {
   });
 }
 
-function dvRefreshFear() {
-  dvPopulate(
-    document.getElementById('dvFearDeckList'),
-    state.fearDeck,
-    'fearDeck',
-    dvMakeFearCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvFearDiscardList'),
-    state.fearDiscard,
-    'fearDiscard',
-    dvMakeFearCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvFearEarnedList'),
-    state.earnedFearQueue,
-    'fearEarned',
-    dvMakeFearCardEl
-  );
-}
+const DECK_VIEWERS = {
+  fear: {
+    overlayId: 'fearInfoModalOverlay',
+    lists: [
+      { id: 'dvFearDeckList', zone: 'fearDeck', cards: () => state.fearDeck, createCard: dvMakeFearCardEl },
+      { id: 'dvFearDiscardList', zone: 'fearDiscard', cards: () => state.fearDiscard, createCard: dvMakeFearCardEl },
+      { id: 'dvFearEarnedList', zone: 'fearEarned', cards: () => state.earnedFearQueue, createCard: dvMakeFearCardEl }
+    ]
+  },
+  event: {
+    overlayId: 'eventDeckViewerOverlay',
+    lists: [
+      { id: 'dvEventDeckList', zone: 'eventDeck', cards: () => state.eventDeck, createCard: dvMakeEventCardEl },
+      { id: 'dvEventDiscardList', zone: 'eventDiscard', cards: () => state.eventDiscard, createCard: dvMakeEventCardEl }
+    ]
+  },
+  invader: {
+    overlayId: 'invaderDeckViewerOverlay',
+    lists: [
+      { id: 'dvInvaderDeckList', zone: 'invaderDeck', cards: () => state.invaderDeck, createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderUnusedList', zone: 'invaderUnused', cards: () => state.invaderUnused || (state.invaderUnused = []), createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderDiscardList', zone: 'invaderDiscard', cards: () => state.invaderDiscard, createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderRavageList', zone: 'invaderRavage', cards: () => state.currentRavage || [], createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderBuildList', zone: 'invaderBuild', cards: () => state.currentBuild || [], createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderExploreList', zone: 'invaderExplore', cards: () => state.currentExplore || [], createCard: dvMakeInvaderCardEl }
+    ]
+  }
+};
 
-function dvRefreshEvent() {
-  dvPopulate(
-    document.getElementById('dvEventDeckList'),
-    state.eventDeck,
-    'eventDeck',
-    dvMakeEventCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvEventDiscardList'),
-    state.eventDiscard,
-    'eventDiscard',
-    dvMakeEventCardEl
-  );
-}
-
-function dvRefreshInvader() {
-  dvPopulate(
-    document.getElementById('dvInvaderDeckList'),
-    state.invaderDeck,
-    'invaderDeck',
-    dvMakeInvaderCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvInvaderUnusedList'),
-    state.invaderUnused || (state.invaderUnused = []),
-    'invaderUnused',
-    dvMakeInvaderCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvInvaderDiscardList'),
-    state.invaderDiscard,
-    'invaderDiscard',
-    dvMakeInvaderCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvInvaderRavageList'),
-    state.currentRavage || [],
-    'invaderRavage',
-    dvMakeInvaderCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvInvaderBuildList'),
-    state.currentBuild || [],
-    'invaderBuild',
-    dvMakeInvaderCardEl
-  );
-  dvPopulate(
-    document.getElementById('dvInvaderExploreList'),
-    state.currentExplore || [],
-    'invaderExplore',
-    dvMakeInvaderCardEl
-  );
+function dvRenderAndWireViewer(deckType){
+  const viewer = DECK_VIEWERS[deckType];
+  viewer.lists.forEach(({ id, zone, cards, createCard }) => {
+    dvPopulate(document.getElementById(id), cards(), zone, createCard);
+  });
+  viewer.lists.forEach(({ id }) => {
+    dvWireList(document.getElementById(id), deckType, () => dvRenderAndWireViewer(deckType));
+  });
 }
 
 /* ---------- state mutation helpers ---------- */
@@ -3795,17 +2077,14 @@ function dvWireCardDrag(cardEl, deckType, refreshFn) {
   const MOVE_LIMIT = 8;
   let pressTimer = null;
   let startX = 0, startY = 0;
-  let dragging = false;
 
   cardEl.addEventListener('touchstart', e => {
     if (e.touches.length > 1) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    dragging = false;
 
     pressTimer = setTimeout(() => {
       pressTimer = null;
-      dragging = true;
       const zone = cardEl.dataset.zone;
       const index = parseInt(cardEl.dataset.index, 10);
       const arr = dvGetZoneArray(zone);
@@ -3868,11 +2147,9 @@ function dvWireCardDrag(cardEl, deckType, refreshFn) {
     if (e.button !== 0) return; // left click only
     startX = e.clientX;
     startY = e.clientY;
-    dragging = false;
 
     pressTimer = setTimeout(() => {
       pressTimer = null;
-      dragging = true;
       const zone = cardEl.dataset.zone;
       const index = parseInt(cardEl.dataset.index, 10);
       const arr = dvGetZoneArray(zone);
@@ -3991,53 +2268,21 @@ function adjustFearThreshold(delta){
 
 function openFearDeckViewer() {
   if (!state) return;
-  dvRefreshFear();
-  dvWireList(document.getElementById('dvFearDeckList'),    'fear', dvRewireFearAll);
-  dvWireList(document.getElementById('dvFearDiscardList'), 'fear', dvRewireFearAll);
-  dvWireList(document.getElementById('dvFearEarnedList'),  'fear', dvRewireFearAll);
+  dvRenderAndWireViewer('fear');
   updateThresholdControl();
-  document.getElementById('fearInfoModalOverlay').classList.add('visible');
+  document.getElementById(DECK_VIEWERS.fear.overlayId).classList.add('visible');
 }
 
 function openEventDeckViewer() {
   if (!state) return;
-  dvRefreshEvent();
-  dvWireList(document.getElementById('dvEventDeckList'),    'event', dvRewireEventAll);
-  dvWireList(document.getElementById('dvEventDiscardList'), 'event', dvRewireEventAll);
-  document.getElementById('eventDeckViewerOverlay').classList.add('visible');
-}
-function dvRewireEventAll() {
-  dvRefreshEvent();
-  dvWireList(document.getElementById('dvEventDeckList'),    'event', dvRewireEventAll);
-  dvWireList(document.getElementById('dvEventDiscardList'), 'event', dvRewireEventAll);
+  dvRenderAndWireViewer('event');
+  document.getElementById(DECK_VIEWERS.event.overlayId).classList.add('visible');
 }
 
 function openInvaderDeckViewer() {
   if (!state) return;
-  dvRefreshInvader();
-  dvWireList(document.getElementById('dvInvaderDeckList'),    'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderUnusedList'),  'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderDiscardList'), 'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderRavageList'),  'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderBuildList'),   'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderExploreList'), 'invader', dvRewireInvaderAll);
-  document.getElementById('invaderDeckViewerOverlay').classList.add('visible');
-}
-function dvRewireInvaderAll() {
-  dvRefreshInvader();
-  dvWireList(document.getElementById('dvInvaderDeckList'),    'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderUnusedList'),  'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderDiscardList'), 'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderRavageList'),  'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderBuildList'),   'invader', dvRewireInvaderAll);
-  dvWireList(document.getElementById('dvInvaderExploreList'), 'invader', dvRewireInvaderAll);
-}
-
-function dvRewireFearAll() {
-  dvRefreshFear();
-  dvWireList(document.getElementById('dvFearDeckList'),    'fear', dvRewireFearAll);
-  dvWireList(document.getElementById('dvFearDiscardList'), 'fear', dvRewireFearAll);
-  dvWireList(document.getElementById('dvFearEarnedList'),  'fear', dvRewireFearAll);
+  dvRenderAndWireViewer('invader');
+  document.getElementById(DECK_VIEWERS.invader.overlayId).classList.add('visible');
 }
 
 /* ====================================================================
@@ -4119,22 +2364,9 @@ function wireSetupScreen(){
     e.target.setAttribute('aria-pressed', String(setupUseEvents));
   });
 
-  el('deckStringsToggle').addEventListener('click', () => {
-    const body = el('deckStringsBody');
-    const isOpen = body.style.display === 'flex';
-    body.style.display = isOpen ? 'none' : 'flex';
-    el('deckStringsToggle').setAttribute('aria-expanded', String(!isOpen));
-    el('deckStringsCaret').textContent = isOpen ? '▸' : '▾';
-  });
-
   el('startGameBtn').addEventListener('click', () => {
     const adversaryIndex = parseInt(el('adversarySelect').value, 10);
-    const deckStrings = {
-      event:   (el('deckStringEvent').value   || '').trim(),
-      fear:    (el('deckStringFear').value    || '').trim(),
-      invader: (el('deckStringInvader').value || '').trim()
-    };
-    startNewGame(setupPlayerCount, setupUseBlightCard, setupUseEvents, adversaryIndex, setupAdversaryLevel, deckStrings);
+    startNewGame(setupPlayerCount, setupUseBlightCard, setupUseEvents, adversaryIndex, setupAdversaryLevel);
   });
 
   const saved = loadState();
@@ -4152,10 +2384,6 @@ function showGameScreen(){
   el('setupScreen').style.display = 'none';
   el('gameScreen').classList.add('visible');
 }
-function showSetupScreen(){
-  el('gameScreen').classList.remove('visible');
-  el('setupScreen').style.display = 'block';
-}
 
 /* ====================================================================
    GESTURE UTILITIES
@@ -4167,17 +2395,12 @@ function showSetupScreen(){
  * Cancels if long-press timer fires first.
  */
 function addSwipeHandler(element, onUp, onDown){
-  let startX = 0, startY = 0, moved = false, cancelled = false;
+  let startX = 0, startY = 0, cancelled = false;
 
   element.addEventListener('touchstart', (e) => {
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    moved = false;
     cancelled = false;
-  }, { passive: true });
-
-  element.addEventListener('touchmove', (e) => {
-    moved = true;
   }, { passive: true });
 
   element.addEventListener('touchend', (e) => {
@@ -4360,6 +2583,3 @@ loadAppData().catch(error => {
   loadError.hidden = false;
 });
 
-</script>
-</body>
-</html>

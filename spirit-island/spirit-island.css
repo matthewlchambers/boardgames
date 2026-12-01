@@ -1,0 +1,1150 @@
+
+
+/* ====================================================================
+   DATA EDITING GUIDE (read this before editing card text)
+   ====================================================================
+   All card content lives in spirit-island-data.json. Edit that file
+   directly; it must remain valid JSON. The app loads it at startup,
+   so open this page through a web server rather than file://.
+
+   FEAR / EVENT / BLIGHT CARDS — no `id` field needed. IDs are
+   auto-assigned at startup (F-01, F-02 … / E-01 … / B-01 …) based
+   on array order. Do NOT reorder cards between sessions — the IDs
+   are stored in saved state (peeked-card tracking). Fill in:
+     "title":  "Card Name"   — shown when revealed/peeked; generic
+                               label shown when hidden
+     "effect", "parts", etc. — card text as usual
+
+   INVADER CARDS — `id` is a semantic key (e.g. 'II-C' for Coastal)
+   and must stay as-is. Terrain codes: J = Jungle, M = Mountain,
+   S = Sands, W = Wetland, C = Coastal.
+
+   For a known card in a deck, set "known": true. Reminder objects
+   use "reminder": true, plus "label" and "text".
+   ==================================================================== */
+
+:root{
+  --bg: #2a241a;
+  --panel: #d9c9a8;
+  --panel-raised: #d4c49f;
+  --line: #a8956e;
+  --ink: #2a241a;
+  --ink-dim: #5c5346;
+  --ink-faint: #756a54;
+
+  --accent: #2589a8;
+  --accent-dim: #cfe6ec;
+
+  --fear-accent: #c98a2e;  /* dynamically updated per terror level */
+  --terror-1: #c98a2e;
+  --terror-2: #c45c00;
+  --terror-3: #a13d3d;
+
+  --blight-accent: #207c31;   /* dynamically updated: green=healthy, grey=blighted */
+  --blight: #5a5a52;           /* blight grey (loss banner etc.) */
+  --blight-dim: #3a3a34;
+
+  --blight-healthy: #207c31;
+  --blight-blighted: #5a5a52;
+
+  --build: #c08a3e;        /* build amber-brown */
+  --ravage: #a13d3d;       /* ravage red */
+
+  --good: #5c9a6b;
+
+  --terrain-J: #3f6b3a;    /* jungle green */
+  --terrain-M: #5f4d38;    /* mountain grey-brown */
+  --terrain-S: #b8891f;    /* sands gold */
+  --terrain-W: #3a6b78;    /* wetland teal */
+  --terrain-C: #4f5fa1;    /* coastal indigo */
+
+  --radius: 10px;
+  --font-display: "Exo 2", sans-serif;
+  --font-body: "Exo 2", serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  min-height:100vh;
+  padding: 8px;
+  line-height:1.3;
+}
+
+::selection{ background: var(--accent-dim); }
+
+h1,h2,h3{ font-family: var(--font-display); font-weight:600; margin:0; text-align:center }
+
+button{
+  font-family: var(--font-body);
+  cursor:pointer;
+  border:none;
+  border-radius:8px;
+  font-size:14px;
+  transition: transform 0.08s ease, background 0.15s ease, opacity .15s ease;
+}
+button:active{ transform: scale(0.97); }
+button:disabled{ opacity:0.35; cursor:default; }
+button:disabled:active{ transform:none; }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input,select{
+  font-family: var(--font-body);
+  background: var(--panel-raised);
+  border:1px solid var(--line);
+  color: var(--ink);
+  border-radius:6px;
+  padding:6px 8px;
+  font-size:14px;
+}
+
+.app{
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  padding-bottom:8px;
+}
+.topbar h1{
+  color: var(--panel);
+  font-size: 24px;
+  letter-spacing:0.01em;
+}
+.topbar h1 .sub{
+  display:none;
+}
+.topbar-actions{
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--ink-dim);
+  color: var(--panel);
+  padding:5px 9px;
+  font-size:18px;
+  height:36px
+}
+.btn-ghost:hover{ border-color: var(--panel); color:var(--panel); }
+
+.dropdown-wrap{ position: relative; }
+.dropdown-menu{
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 150px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  z-index: 50;
+  overflow: hidden;
+}
+.dropdown-menu.open{ display: block; }
+.dropdown-item{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+.dropdown-item:last-child{ border-bottom: none; }
+.dropdown-item:hover{ background: var(--accent-dim); }
+
+/* ====================================================================
+   SETUP SCREEN
+   ==================================================================== */
+.setup-screen{
+  max-width: 640px;
+  margin: 40px auto;
+  background: var(--panel);
+  border:1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+.load-error{
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--ravage);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+.setup-screen h2{ font-size:24px; margin-bottom:4px; }
+.field-group{ margin-bottom:22px; }
+.field-group label.field-label,
+.field-group button.field-label{
+  display:block;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color: var(--ink-faint);
+  margin-bottom:8px;
+  font-family: inherit;
+}
+
+.player-count-row{ display:flex; gap:6px; }
+.count-btn{
+  flex:1;
+  background: var(--panel-raised);
+  border:1px solid var(--line);
+  color: var(--ink-dim);
+  padding:10px 0;
+  font-size:15px;
+  font-family: var(--font-body);
+}
+.count-btn.active{
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background: var(--panel-raised);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px 14px;
+  margin-bottom:8px;
+}
+.toggle-row .toggle-label{ font-size:14px; }
+.toggle-row .toggle-label .desc{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; }
+
+.switch{
+  position:relative;
+  width:42px;
+  height:24px;
+  background: var(--line);
+  border-radius:12px;
+  border:none;
+  flex-shrink:0;
+}
+.switch::after{
+  content:'';
+  position:absolute;
+  top:3px; left:3px;
+  width:18px; height:18px;
+  background: var(--ink-dim);
+  border-radius:50%;
+  transition: transform .15s ease, background .15s ease;
+}
+.switch.on{ background: var(--accent-dim); }
+.switch.on::after{ transform: translateX(18px); background: var(--accent); }
+
+select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
+
+.setup-cta{
+  width:100%;
+  background: var(--accent);
+  color: #fff;
+  font-weight:600;
+  font-size:15px;
+  padding:13px 0;
+  margin-top:8px;
+}
+.setup-cta:hover{ filter:brightness(1.08); }
+
+.resume-note{
+  font-size:12px;
+  color: var(--ink-faint);
+  text-align:center;
+  margin-top:14px;
+}
+.resume-note button{
+  background:none; border:none; color:var(--accent); text-decoration:underline; padding:0; font-size:12px;
+}
+
+/* ====================================================================
+   MAIN GAME LAYOUT
+   ==================================================================== */
+.game-screen{ display:none; }
+.game-screen.visible{ display:block; }
+
+.layout{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:8px;
+  align-items:start;
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+}
+
+.panel{
+  background: var(--panel);
+  border:1px solid var(--line);
+  border-radius: var(--radius);
+  padding:10px;
+  margin-bottom:8px;
+}
+.panel-header{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:8px;
+}
+.panel-header h2{
+  font-size:18px;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-weight:600;
+}
+/* ---------- phase stepper ---------- */
+.stepper-panel{
+  background: var(--panel);
+  border:1px solid var(--line);
+  border-radius: var(--radius);
+  padding:8px 10px;
+  margin-bottom:8px;
+  height: 80px;
+}
+.stepper{
+  display:flex;
+  align-items:stretch;
+  gap:0;
+}
+.step{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:6px 2px;
+  position:relative;
+  opacity:1;
+}
+.step.done{ opacity:1; }
+.step.current{ opacity:1; }
+.step-dot{
+  width:11px; height:11px;
+  border-radius:50%;
+  background: var(--line);
+  border:2px solid var(--line);
+  z-index:1;
+}
+.step.done .step-dot{ background: var(--good); border-color: var(--good); }
+.step.current .step-dot{
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-dim);
+}
+.step-label{
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  color: var(--ink-dim);
+  text-align:center;
+  font-weight:500;
+}
+.step.current .step-label{ color: var(--accent); font-weight:700; }
+.step-connector{
+  position:absolute;
+  top:11px; left:-50%; right:50%;
+  height:2px;
+  background: var(--line);
+  z-index:0;
+}
+.step:first-child .step-connector{ display:none; }
+.step.done .step-connector, .step.current .step-connector{ background: var(--good); }
+
+/* ---------- invader board ---------- */
+
+.terrain-square{
+  width:60px; height:60px;
+  margin:0 auto;
+  border-radius:7px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family: var(--font-display);
+  font-size:24px;
+  font-weight:700;
+  color: rgba(255,255,255,0.92);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+.terrain-square.empty{
+  background: transparent;
+  border:1.5px dashed var(--line);
+  color: var(--ink-faint);
+  font-size:12px;
+  font-family: var(--font-body);
+}
+.terrain-rectangle{
+  color: rgba(255,255,255,0.92);
+}
+.terrain-J{ background: var(--terrain-J); }
+.terrain-M{ background: var(--terrain-M); }
+.terrain-S{ background: var(--terrain-S); }
+.terrain-W{ background: var(--terrain-W); }
+.terrain-C{ background: var(--terrain-C); }
+
+/* terrain tile separation glow (outline), non-escalation cards */
+.terrain-square:not(.escalate, .empty),
+.terrain-rectangle:not(.escalate) {
+  box-shadow: 0 0 0 2px var(--ink), 0 4px 10px rgba(42,36,26,0.35);
+}
+
+/* RENDERING ROUNDED HEXAGON FOR ESCALATION CARDS ONLY WHEN FACE UP */
+.terrain-square.escalate, .terrain-rectangle.escalate {
+  clip-path: url(#roundedHexClip);
+  border-radius: 0;
+}
+/* ink hex sits behind, as a real sibling (not pseudo-element) so normal
+   DOM stacking order handles it correctly; sized/positioned via JS
+   (applyHexOutlines) since card dimensions vary by call site */
+.hex-outline-wrap {
+  position: relative;
+  display: inline-block;
+}
+.hex-outline-wrap .hex-outline-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--ink);
+  clip-path: url(#roundedHexClip);
+}
+
+/* ---------- compact invader slots ---------- */
+.invader-slots{
+  display:grid;
+  grid-template-columns: repeat(3,1fr);
+  gap:4px;
+}
+.invader-slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.slot-name{
+  font-size:15px;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  font-weight:700;
+}
+.invader-slot.ravage .slot-name{ color: var(--ink-faint); }
+.invader-slot.build .slot-name{ color: var(--ink-faint); }
+.invader-slot.explore .slot-name{ color: var(--ink-faint); }
+
+/* Stacked cards within a single Ravage/Build slot */
+.slot-stack{
+  position: relative;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+}
+.slot-stack .terrain-square,
+.slot-stack .terrain-rectangle{
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.4);
+}
+.slot-stack .terrain-square:not(.escalate),
+.slot-stack .terrain-rectangle:not(.escalate){
+  box-shadow: 0 0 0 2px var(--ink), 0 3px 6px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.4);
+}
+
+
+/* ---------- right column: setup summary / log ---------- */
+.log-list{
+  max-height:200px;
+  overflow-y:auto;
+  font-size:14px;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  touch-action: pan-y;
+}
+.log-list .log-entry{
+  padding:5px 0;
+  border-bottom:1px solid var(--line);
+}
+.log-list .log-entry:last-child{ border-bottom:none; }
+.log-list .log-entry.recent{ color: var(--ink-dim); }
+
+/* ====================================================================
+   MODALS
+   ==================================================================== */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background: rgba(8,12,10,0.78);
+  backdrop-filter: blur(2px);
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:20px;
+}
+.modal-overlay.visible{ display:flex; }
+
+.modal {
+  background: var(--panel);
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  width: min(420px, 100%);
+  max-height: calc(100vh - 40px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  overflow-x: hidden;
+  overflow-y: auto;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.fc-effect-row {
+  display: block;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  opacity: 0.38;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+.fc-effect-row:last-child { border-bottom: none; }
+.fc-effect-row.is-active { opacity: 1; background: var(--panel-raised); }
+
+.fc-effect-title {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.fc-effect-row:not(.is-active) .fc-effect-title { color: var(--ink-faint) !important; opacity: 0.5; }
+
+.fc-effect-text { font-size: 18px; line-height: 1.5; color: var(--ink); }
+.fc-effect-text.empty { font-style: italic; color: var(--ink-faint); }
+
+/* Choice events: two options side by side within the same row */
+.fc-choice-row { display: flex; flex-direction: column; gap: 16px; }
+.fc-choice-col { flex: 1 1 auto; }
+.fc-choice-col + .fc-choice-col { border-top: 1px solid var(--line); padding-top: 16px; }
+
+.fc-modal-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid var(--line);
+}
+.fc-modal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+.fc-modal-dot.is-current { background: var(--accent); }
+
+.fc-modal-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-align: center;
+  padding: 10px 18px 8px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+}
+
+/* ---------- fear / event / blight row ---------- */
+.feb-row{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:8px;
+  margin-bottom:0;
+}
+.feb-row > .panel{
+  margin-bottom:8px;
+}
+
+/* ====================================================================
+   CLASSES FOR ACTION & EXPLORE SLOTS (REPLACES INLINE STYLES)
+   ==================================================================== */
+.slot-empty {
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 12px !important;
+}
+.slot-rect {
+  width: 90px;
+  height: 72px;
+  display: inline-flex;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+.slot-half {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+.slot-half-right {
+  border-left: 1px solid rgba(255,255,255,0.15);
+}
+.slot-text-lg {
+  font-weight: 800;
+  font-size: 36px;
+}
+.slot-sq-content {
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 28px !important;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.05;
+}
+/* Setup-preview modal versions share the slot layout. The rectangle is
+   wider; square sizing and text/half-layout classes are shared. */
+.modal-rect {
+  width: 144px;
+  height: 72px;
+  display: inline-flex;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+.modal-sq-content {
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 28px !important;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; animation:none !important; }
+}
+
+/* ====================================================================
+   DECK VIEWER MODALS
+   ==================================================================== */
+.deck-viewer-overlay {
+  align-items: flex-end !important;
+  padding: 0 !important;
+}
+.deck-viewer-modal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  width: 100%;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+.dv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.dv-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+}
+.dv-close {
+  background: transparent;
+  border: none;
+  color: var(--ink-faint);
+  font-size: 18px;
+  padding: 4px 6px;
+  line-height: 1;
+}
+.dv-threshold-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: 12px;
+}
+.dv-threshold-label {
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.dv-threshold-label #dvThresholdValue {
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+.dv-threshold-btn {
+  background: var(--panel-2, rgba(255,255,255,0.06));
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.dv-threshold-btn:active {
+  background: var(--accent, #444);
+  color: var(--paper, #fff);
+}
+.dv-hint {
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: center;
+  padding: 6px 0 10px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+}
+.dv-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+.dv-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+.dv-col:last-child { border-right: none; }
+.dv-col-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  padding: 6px 10px 4px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.dv-col-label-earned {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+.dv-card-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 6px 4px;
+  min-height: 40px;
+  -webkit-overflow-scrolling: touch;
+}
+.dv-card-list.dv-drag-over {
+  background: var(--accent-dim);
+  border-radius: 6px;
+}
+#dvInvaderDeckList { flex: 4}
+
+/* Individual deck-viewer cards */
+.dv-card {
+  border-radius: 7px;
+  margin-bottom: 5px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+  position: relative;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dv-card:last-child { margin-bottom: 0; }
+.dv-card.dv-hidden {
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+}
+.dv-card.dv-revealed {
+  background: var(--panel-raised);
+  border: 1px solid var(--accent-dim);
+}
+.dv-card.dv-discard-card {
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  opacity: 0.85;
+}
+.dv-card.dv-dragging {
+  opacity: 0.35;
+}
+.dv-card-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 7px;
+  padding: 8px 10px;
+  background: var(--panel-raised);
+  border: 2px solid var(--accent);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  min-width: 120px;
+  max-width: 160px;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  opacity: 0.92;
+}
+.dv-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dv-card-badge {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  border-radius: 4px;
+  padding: 2px 5px;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.dv-card-id {
+  font-size: 12px;
+  color: var(--ink-dim);
+  flex: 1;
+}
+.dv-peek-tag {
+  font-size: 10px;
+  color: var(--accent);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.dv-card-body {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.4;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  display: none;
+}
+.dv-card-body.expanded { display: block; }
+.dv-card-body .dv-effect-row {
+  margin-bottom: 6px;
+}
+.dv-card-body .dv-effect-row:last-child { margin-bottom: 0; }
+.dv-effect-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  margin-bottom: 2px;
+}
+.dv-effect-label.active-tier { color: var(--fear-accent, var(--accent)); }
+.dv-effect-text-sm {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.dv-event-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
+.dv-event-item { flex: 1 1 auto; }
+.dv-event-item + .dv-event-item { border-top: 1px solid var(--line); padding-top: 10px; }
+.dv-event-item.main + .dv-event-item.main { border-top: 1px dashed var(--line); }
+
+.dv-empty-hint {
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-style: italic;
+  padding: 8px 4px;
+}
+
+/* Drop insert indicator — a thin accent line shown between cards during drag */
+.dv-insert-indicator {
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin: 1px 2px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* terrain chips inside deck viewer */
+.dv-terrain-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--font-display);
+  padding: 2px 6px;
+  color: rgba(255,255,255,0.92);
+  margin-right: 3px;
+}
+.dv-terrain-chip.terrain-J { background: var(--terrain-J); }
+.dv-terrain-chip.terrain-M { background: var(--terrain-M); }
+.dv-terrain-chip.terrain-S { background: var(--terrain-S); }
+.dv-terrain-chip.terrain-W { background: var(--terrain-W); }
+.dv-terrain-chip.terrain-C { background: var(--terrain-C); }
+
+/* feb-row panels are extra tight */
+.feb-row .panel{
+  padding:7px 8px;
+}
+.feb-row .panel .panel-header{
+  margin-bottom:4px;
+}
+/* ---- invader panel active state during invader phase ---- */
+.invader-panel-active{
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+.invader-panel-active:active{ background: var(--panel-raised); }
+
+/* highlight the active sub-phase slot label */
+.invader-slot .slot-name.slot-active{ color: var(--accent) !important; }
+.invader-slot .slot-name.slot-done{ color: var(--ink-faint) !important; }
+
+/* ---- invader pip tracks ---- */
+.invader-board-inner{
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  gap: 4px;
+  align-items: start;
+  height: 190px;
+}
+.invader-pip-track{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0;
+  height: 100%;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+/* base invader pip */
+.inv-pip{
+  width: 16px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  position: relative;
+}
+/* deck pips: face-down, uniform dark with stage label */
+.inv-pip-deck{
+  height: 12px;
+  background: var(--panel-raised);
+  border: 1px solid var(--ink-faint);
+  color: var(--ink-dim);
+  text-shadow: none;
+}
+/* reminder object: circular, smaller */
+.inv-pip-reminder{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  border: 1px solid var(--accent);
+  flex-shrink: 0;
+  align-self: center;
+}
+/* discard pips: terrain colored, face-up */
+.inv-pip-discard{
+  height: 12px;
+}
+/* split pip for dual-terrain */
+.inv-pip.split{
+  overflow: hidden;
+  padding: 0;
+}
+.inv-pip-split-half{
+  flex: 1;
+  height: 100%;
+}
+/* escalate pip: hexagon via clip-path */
+.inv-pip-discard.escalate{
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  border-radius: 2px;
+}
+/* Stage label on deck pips */
+.inv-pip-stage{
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  color: var(--ink);
+  /* text-shadow: 0 1px 1px rgba(0,0,0,0.5); */
+  line-height: 1;
+  transform: translateY(-10%);
+  display: inline-block;
+  pointer-events: none;
+}
+
+/* ---- fear widget (numeric only, no pip track) ---- */
+.fear-pip-widget{
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 72px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: --fear-accent 0.3s ease;
+}
+.fpc-center{
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 2px;
+}
+/* ---- fear widget side indicators (earned cards / remaining-per-tier) ---- */
+.fpc-side{
+  grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 10px;
+}
+.fpc-earned{
+  grid-column: 1;
+}
+.fpc-earned-num{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--ink-dim);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+.fpc-tiers{
+  grid-column: 3;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.fpc-tier-num{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink-dim);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+.fpc-tier-num.ftc-current{
+  color: var(--fear-accent);
+}
+.fpc-tier-line{
+  width: 14px;
+  height: 1px;
+  background: var(--ink-faint);
+  opacity: 0.55;
+  margin: 2px 0;
+}
+.fpc-count{
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fear-accent);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+.fpc-count .fpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
+.fpc-count .fpc-thresh{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
+.fpc-terror{
+  font-size: 14px;
+  color: var(--fear-accent);
+  letter-spacing: 0.06em;
+  transition: color 0.3s ease;
+}
+
+/* ---- blight widget (numeric only, no pip track) ---- */
+.blight-pip-widget{
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 72px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bpc-center{
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 2px;
+}
+.bpc-count{
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--blight-accent);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+.bpc-count .bpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
+.bpc-count .bpc-total{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
+.bpc-status{
+  font-size: 14px;
+  color: var(--blight-accent);
+  letter-spacing: 0.06em;
+  transition: color 0.3s ease;
+}
