@@ -478,6 +478,162 @@
   box-sizing: border-box;
 }
 
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 480px) {
+  :root {
+    --teal: #1A6B5A;
+    --teal-light: #D4EDE8;
+    --blue: #1A4A7A;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .page {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    flex-shrink: 0;
+    padding: 0.5rem 1rem 0.4rem;
+  }
+
+  .header::before,
+  .header::after { height: 2px; }
+
+  .header::before { top: 3px; }
+  .header::after { bottom: 3px; }
+  .header-eyebrow { font-size: 0.75rem; margin-bottom: 0.15rem; }
+  .header h1 { font-size: 2.5rem; }
+  .header-sub { font-size: 1rem; margin-top: 0.15rem; letter-spacing: 0.1em; }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    padding: 10px 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .main-left {
+    width: min(420px, 44%);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .main-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .piles {
+    padding: 0;
+    gap: 7px;
+  }
+
+  .pile { grid-template-columns: 58px 1fr 44px; }
+  .num-block { padding: 0.5rem; }
+  .pile-number { font-size: 3rem; }
+  .cur-block { padding: 0.4rem 0.5rem 0.4rem 0.6rem; gap: 3px; }
+  .cur-block .block-label { display: none; }
+  .next-block { padding: 0.4rem 0; gap: 4px; }
+
+  .badge {
+    font-size: 0.9rem;
+    padding: 5px 8px 3px;
+  }
+
+  .badge-none { font-size: 0.5rem; }
+  .next-square { width: 15px; height: 15px; }
+
+  .ornament { display: none; }
+
+  .controls {
+    padding: 0;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .btn {
+    width: auto;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    padding: 10px 6px;
+  }
+
+  .btn-next { flex: 1.4; }
+
+  .plans-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .plans-header { flex-shrink: 0; }
+  .plans-title { font-size: 1rem; }
+
+  .plans-grid {
+    grid-template-columns: 1fr;
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .plan-card {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plan-card-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .plan-card-id { font-size: 1.25rem; }
+  .plan-card-pts { font-size: 1rem; }
+
+  .estate-pip {
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    font-size: 1.25rem;
+    padding: 3px 8px 1px;
+  }
+
+  .plan-card.completed { opacity: 0.75; }
+}
+
+@media (orientation: landscape) and (min-width: 1200px) and (min-height: 480px) {
+  .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -487,22 +643,26 @@
   <h1>Welcome To…</h1>
   <div class="header-sub">Your Perfect Home · 1950s Edition</div>
 </div>
-<div class="piles" id="piles"></div>
-
-<div class="ornament">— ✦ —</div>
-
-<div class="controls">
-  <button class="btn btn-next" id="nextBtn" onclick="nextTurn()">Next Turn</button>
-  <button class="btn btn-reshuffle" onclick="reshufflePiles()">↺ Reshuffle Piles</button>
-  <button class="btn btn-reset" onclick="resetGame()">New Game</button>
-</div>
-
-<div class="plans-section">
-  <div class="plans-header">
-    <span class="plans-title">City Plans</span>
-    <div class="plans-rule"></div>
+<div class="main">
+  <div class="main-left">
+    <div class="piles" id="piles"></div>
+    <div class="ornament">— ✦ —</div>
+    <div class="controls">
+      <button class="btn btn-next" id="nextBtn" onclick="nextTurn()">Next Turn</button>
+      <button class="btn btn-reshuffle" onclick="reshufflePiles()">↺ Reshuffle Piles</button>
+      <button class="btn btn-reset" onclick="resetGame()">New Game</button>
+    </div>
   </div>
-  <div class="plans-grid" id="plansGrid"></div>
+
+  <div class="main-right">
+    <div class="plans-section">
+      <div class="plans-header">
+        <span class="plans-title">City Plans</span>
+        <div class="plans-rule"></div>
+      </div>
+      <div class="plans-grid" id="plansGrid"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -671,6 +831,19 @@ function renderPlans() {
 }
 
 document.addEventListener('DOMContentLoaded', resetGame);
+
+document.addEventListener('keydown', (e) => {
+  const isPlayKey =
+    e.key === 'MediaPlay' ||
+    e.key === 'MediaPlayPause' ||
+    e.keyCode === 179 ||
+    e.keyCode === 415;
+  if (!isPlayKey || e.repeat) return;
+
+  e.preventDefault();
+  const nextButton = document.getElementById('nextBtn');
+  if (nextButton && !nextButton.disabled) nextTurn();
+});
 </script>
 </div>
 </body>

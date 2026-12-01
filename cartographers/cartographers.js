@@ -1,1282 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cartographers</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --forest: #4a7c59;
-    --farm: #d4a017;
-    --village: #c0392b;
-    --water: #2980b9;
-    --monster: #7d3c98;
-    --hero: #6b7280;
-    --lava: #d1d5db;
-    --lava-x: #c0392b;
-    --parchment: #f4ead5;
-    --ink: #2c1a0e;
-    --border: #8b6914;
-    --shadow: rgba(44,26,14,0.18);
-  }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: #1a1208;
-    background-image:
-      radial-gradient(ellipse at 20% 20%, #2a1e0a 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 80%, #0e1a0a 0%, transparent 60%);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Crimson Text', serif;
-    padding: 20px 28px 20px;
-    gap: 14px;
-  }
-
-  /* ── Header: title + status, centered ── */
-  .header-bar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  h1 {
-    font-family: 'Cinzel', serif;
-    color: var(--parchment);
-    font-size: 1.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    opacity: 0.9;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-  }
-
-  /* Status row */
-  .status-row {
-    display: flex;
-    gap: 28px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .deck-status {
-    font-family: 'Cinzel', serif;
-    color: var(--border);
-    font-size: 1rem;
-    letter-spacing: 0.12em;
-  }
-
-  .season-status {
-    font-family: 'Cinzel', serif;
-    font-size: 1.3rem;
-    letter-spacing: 0.16em;
-    font-weight: 700;
-    transition: color 0.4s;
-  }
-
-  .time-status {
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    letter-spacing: 0.12em;
-    color: var(--border);
-    opacity: 0.85;
-    cursor: pointer;
-  }
-
-  /* Controls footer — centered below panels */
-  .header-controls {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* Tabs: hidden on desktop — panels always visible */
-  .tabs { display: none; }
-
-  /* ── Main three-panel layout ── */
-  .main-panels {
-    display: flex;
-    gap: 24px;
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-  }
-
-  /* ── Explore panel (centre) ── */
-  .explore-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    flex-shrink: 0;
-  }
-
-  /* Card */
-  .card-area {
-    width: 420px;
-    height: 340px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .card-area.draw-disabled {
-    cursor: default;
-  }
-
-  @keyframes grey-flash {
-    0%   { filter: brightness(1) grayscale(0); }
-    35%  { filter: brightness(0.65) grayscale(1); }
-    100% { filter: brightness(1) grayscale(0); }
-  }
-
-  .time-status.time-shake {
-    animation: time-nudge 0.45s cubic-bezier(.36,.07,.19,.97) forwards;
-    color: #c0392b !important;
-  }
-
-  @keyframes time-nudge {
-    0%   { transform: translateX(0) scale(1); }
-    20%  { transform: translateX(-4px) scale(1.15); }
-    40%  { transform: translateX(4px) scale(1.2); }
-    60%  { transform: translateX(-3px) scale(1.15); }
-    80%  { transform: translateX(2px) scale(1.1); }
-    100% { transform: translateX(0) scale(1); }
-  }
-
-  .card {
-    width: 100%;
-    height: 100%;
-    position: relative;
-  }
-
-  .card.jiggle {
-    animation: jiggle 0.35s cubic-bezier(.36,.07,.19,.97) forwards;
-  }
-
-  @keyframes jiggle {
-    0%   { transform: rotate(0deg) scale(1); }
-    20%  { transform: rotate(-2deg) scale(0.97); }
-    40%  { transform: rotate(2.5deg) scale(1.02); }
-    60%  { transform: rotate(-1.5deg) scale(0.99); }
-    80%  { transform: rotate(1deg) scale(1.01); }
-    100% { transform: rotate(0deg) scale(1); }
-  }
-
-  .card-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 10px;
-    border: 2px solid var(--border);
-    box-shadow: 0 8px 32px var(--shadow), inset 0 0 0 1px rgba(212,160,23,0.15);
-    overflow: hidden;
-  }
-
-  .card-front {
-    background: var(--parchment);
-    background-image:
-      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    display: flex;
-    flex-direction: column;
-    padding: 22px 28px 18px;
-    gap: 14px;
-  }
-
-  .card-back {
-    background: #2a1e0a;
-    background-image: repeating-linear-gradient(
-      45deg,
-      rgba(139,105,20,0.08) 0px,
-      rgba(139,105,20,0.08) 1px,
-      transparent 1px,
-      transparent 8px
-    );
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .card-back-text {
-    font-family: 'Cinzel', serif;
-    color: var(--border);
-    font-size: 1.5rem;
-    letter-spacing: 0.2em;
-    opacity: 0.6;
-  }
-
-  /* Card header */
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(139,105,20,0.3);
-    padding-bottom: 10px;
-  }
-
-  .card-type {
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
-    letter-spacing: 0.12em;
-    color: var(--ink);
-    opacity: 0.7;
-    text-transform: uppercase;
-  }
-
-  /* Terrain icon + title layout */
-  .card-title-block {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .terrain-icon {
-    flex-shrink: 0;
-  }
-
-  .card-title-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .card-title-name {
-    font-family: 'Cinzel', serif;
-    font-size: 1.2rem;
-    letter-spacing: 0.1em;
-    color: var(--ink);
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 1.1;
-  }
-
-  .card-title-terrains {
-    font-family: 'Crimson Text', serif;
-    font-size: 1.0rem;
-    color: var(--ink);
-    opacity: 0.6;
-    font-style: italic;
-    line-height: 1.1;
-    text-transform: capitalize;
-  }
-
-  .time-badge {
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
-    background: var(--ink);
-    color: var(--parchment);
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  /* Terrain icon group in card header */
-  .terrain-icon-group {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
-  }
-
-  /* Shapes area */
-  .shapes-row {
-    display: flex;
-    gap: 28px;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-  }
-
-  .shape-option {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .shape-label {
-    font-size: 0.8rem;
-    color: var(--ink);
-    opacity: 0.55;
-    font-style: italic;
-  }
-
-  .grid-wrap {
-    position: relative;
-  }
-
-  .shape-grid {
-    display: grid;
-    gap: 3px;
-  }
-
-  .cell {
-    width: 30px;
-    height: 30px;
-    border-radius: 4px;
-  }
-
-  .cell.filled   { opacity: 0.92; }
-  .cell.attacked {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px dashed rgba(192,57,43,0.55);
-    background: rgba(192,57,43,0.06) !important;
-  }
-  .cell.attacked::after {
-    content: '';
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #c0392b;
-  }
-  .cell.ambiguous {
-    opacity: 0.7;
-    border: 2px dashed var(--hero);
-    background: rgba(107,114,128,0.15) !important;
-  }
-  .cell-lava {
-    background-repeat: repeat;
-    background-position: 0 0, 0 0;
-    background-size: 8px 8px, 8px 8px;
-    background-image:
-      linear-gradient(45deg, transparent 40%, rgba(192,57,43,0.95) 40%, rgba(192,57,43,0.95) 60%, transparent 60%);
-  }
-  .cell.empty    { background: transparent; }
-
-  .badge {
-    position: absolute;
-    top: -8px;
-    right: -13px;
-    font-size: 0.72rem;
-    font-family: 'Cinzel', serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-    line-height: 1;
-  }
-
-  .badge-coin {
-    background: #d4a017;
-    color: #fff;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-  }
-
-  .badge-2x {
-    background: #4a4e55;
-    color: #fff;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    font-size: 0.8rem;
-  }
-
-  .badge-alert {
-    background: #c0392b;
-    color: #fff;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-  }
-
-  .solo-score {
-    font-family: 'Cinzel', serif;
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #1a1208;
-    color: var(--parchment);
-    font-weight: 700;
-    opacity: 0.75;
-  }
-
-  .ability-text {
-    font-family: 'Crimson Text', serif;
-    font-size: 1rem;
-    font-style: italic;
-    color: var(--ink);
-    opacity: 0.75;
-    text-align: center;
-    border-top: 1px solid rgba(139,105,20,0.25);
-    padding-top: 8px;
-    line-height: 1.35;
-  }
-
-  /* Ruins illustration */
-  .ruins-illustration {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  /* Special cards */
-  .special-body {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    color: var(--ink);
-    opacity: 0.6;
-    letter-spacing: 0.1em;
-    font-style: italic;
-    text-align: center;
-    padding: 0 8px;
-  }
-
-  /* Divider */
-  .shape-divider {
-    width: 1px;
-    background: rgba(139,105,20,0.25);
-    align-self: stretch;
-    margin: 0 6px;
-  }
-
-  /* Edict panel — desktop: always visible side column */
-  .edict-area {
-    flex: 1;
-    min-width: 260px;
-    max-width: 380px;
-    display: flex !important;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
-  }
-
-  .card-area.hidden   { display: none; }
-
-  .edict-card {
-    background: var(--parchment);
-    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    border-radius: 8px;
-    border: 2px solid var(--border);
-    box-shadow: 0 4px 16px var(--shadow);
-    padding: 12px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    transition: opacity 0.3s;
-  }
-
-  .edict-card.inactive {
-    opacity: 0.38;
-    filter: grayscale(0.4);
-  }
-
-  .edict-column-badge {
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--parchment);
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  }
-
-  .edict-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .edict-desc {
-    font-family: 'Crimson Text', serif;
-    font-size: 1.05rem;
-    color: var(--ink);
-    line-height: 1.4;
-  }
-
-  .edict-season-tags {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .edict-season-pills {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-
-  .season-tag {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.06em;
-    padding: 2px 8px;
-    border-radius: 10px;
-    color: #fff;
-    font-weight: 700;
-    opacity: 0.85;
-  }
-
-  /* Controls */
-  .controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-  }
-
-  button {
-    font-family: 'Cinzel', serif;
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 10px 22px;
-    border: 1.5px solid var(--border);
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .btn-season {
-    background: transparent;
-    color: var(--border);
-  }
-
-  .btn-season:hover {
-    background: rgba(139,105,20,0.1);
-    transform: translateY(-1px);
-  }
-
-  .btn-reset {
-    background: transparent;
-    color: var(--border);
-    border-color: var(--border);
-    opacity: 0.75;
-    position: relative;
-  }
-
-  .btn-reset:hover {
-    background: rgba(139,105,20,0.1);
-    opacity: 1;
-    transform: translateY(-1px);
-  }
-
-  .btn-reset.pending {
-    color: #c0392b;
-    border-color: #c0392b;
-    opacity: 1;
-    animation: pulse-border 1.8s ease-in-out infinite;
-  }
-
-  @keyframes pulse-border {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(192,57,43,0); }
-    50%       { box-shadow: 0 0 0 4px rgba(192,57,43,0.25); }
-  }
-
-  /* Gear button */
-  .btn-gear {
-    background: transparent;
-    color: var(--border);
-    border-color: transparent;
-    padding: 10px 12px;
-    font-size: 1rem;
-    opacity: 0.7;
-  }
-
-  .btn-gear:hover {
-    opacity: 1;
-    border-color: var(--border);
-    background: rgba(139,105,20,0.1);
-  }
-
-  /* Resume banner — desktop: sits in the explore panel column */
-  .resume-banner {
-    background: var(--parchment);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 22px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    width: 420px;
-    box-shadow: 0 4px 16px var(--shadow);
-    flex-shrink: 0;
-  }
-
-  .resume-text {
-    font-family: 'Cinzel', serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    color: var(--ink);
-    opacity: 0.8;
-    text-align: center;
-  }
-
-  .resume-btns {
-    display: flex;
-    gap: 10px;
-  }
-
-  .btn-resume-yes {
-    background: var(--border);
-    color: var(--parchment);
-    border-color: var(--border);
-    padding: 7px 20px;
-    font-size: 0.72rem;
-  }
-
-  .btn-resume-yes:hover {
-    background: #a07810;
-    transform: translateY(-1px);
-  }
-
-  .btn-resume-no {
-    background: transparent;
-    color: var(--border);
-    border-color: var(--border);
-    padding: 7px 20px;
-    font-size: 0.72rem;
-    opacity: 0.7;
-  }
-
-  .btn-resume-no:hover {
-    background: rgba(139,105,20,0.1);
-    opacity: 1;
-    transform: translateY(-1px);
-  }
-
-  /* General Expansion/Alert Overlays */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    z-index: 150;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .modal-overlay.visible {
-    display: flex;
-  }
-
-  .modal-panel {
-    background: var(--parchment);
-    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-    width: min(300px, 90vw);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    text-align: center;
-  }
-
-  .modal-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    letter-spacing: 0.12em;
-    color: var(--ink);
-    text-transform: uppercase;
-    border-bottom: 1px solid rgba(139,105,20,0.3);
-    padding-bottom: 6px;
-    width: 100%;
-  }
-
-  .modal-text {
-    font-family: 'Crimson Text', serif;
-    font-size: 1.05rem;
-    color: var(--ink);
-    line-height: 1.4;
-  }
-
-  .modal-btn {
-    font-family: 'Cinzel', serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    padding: 8px 24px;
-    background: var(--border);
-    color: var(--parchment);
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  .modal-btn:hover {
-    background: #a07810;
-  }
-
-  .modal-panel.wide {
-    width: min(360px, 92vw);
-  }
-
-  .log-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    width: 100%;
-    text-align: left;
-    max-height: 52vh;
-    overflow-y: auto;
-  }
-
-  .log-entry {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 2px;
-    border-bottom: 1px solid rgba(139,105,20,0.2);
-  }
-
-  .log-entry:last-child {
-    border-bottom: none;
-  }
-
-  .log-icons {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-  }
-
-  .log-title {
-    flex: 1;
-    min-width: 0;
-    font-family: 'Cinzel', serif;
-    font-size: 0.85rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .log-time {
-    font-family: 'Cinzel', serif;
-    font-size: 0.75rem;
-    color: var(--border);
-    flex-shrink: 0;
-    padding-left: 6px;
-  }
-
-  .log-empty {
-    font-family: 'Crimson Text', serif;
-    font-style: italic;
-    color: var(--ink);
-    opacity: 0.7;
-    padding: 8px 0;
-  }
-
-  .market-grid-container {
-    margin: 8px 0;
-  }
-
-  /* Settings panel overlay */
-  .settings-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.65);
-    z-index: 100;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .settings-overlay.visible {
-    display: flex;
-  }
-
-  .settings-panel {
-    background: var(--parchment);
-    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-    width: min(340px, 92vw);
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .settings-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
-    letter-spacing: 0.16em;
-    color: var(--ink);
-    text-transform: uppercase;
-    border-bottom: 1px solid rgba(139,105,20,0.3);
-    padding-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .settings-close {
-    background: none;
-    border: none;
-    font-size: 1.1rem;
-    cursor: pointer;
-    color: var(--ink);
-    opacity: 0.5;
-    padding: 0 4px;
-    letter-spacing: 0;
-  }
-
-  .settings-close:hover { opacity: 1; }
-
-  .settings-section {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .settings-section-title {
-    font-family: 'Cinzel', serif;
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--border);
-    margin-bottom: 2px;
-  }
-
-  .settings-notice {
-    font-family: 'Crimson Text', serif;
-    font-size: 0.8rem;
-    font-style: italic;
-    color: var(--ink);
-    opacity: 0.55;
-    text-align: center;
-  }
-
-  /* Toggle rows */
-  .setting-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .setting-label {
-    font-family: 'Crimson Text', serif;
-    font-size: 0.92rem;
-    color: var(--ink);
-    line-height: 1.3;
-  }
-
-  /* Custom toggle switch */
-  .toggle-switch {
-    position: relative;
-    width: 38px;
-    height: 22px;
-    flex-shrink: 0;
-  }
-
-  .toggle-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-    position: absolute;
-  }
-
-  .toggle-track {
-    position: absolute;
-    inset: 0;
-    background: #ccc;
-    border-radius: 11px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .toggle-track::after {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    left: 3px;
-    top: 3px;
-    background: white;
-    border-radius: 50%;
-    transition: transform 0.2s;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  }
-
-  .toggle-switch input:checked + .toggle-track {
-    background: var(--border);
-  }
-
-  .toggle-switch input:checked + .toggle-track::after {
-    transform: translateX(16px);
-  }
-
-  /* Explore set switch */
-  .set-switch {
-    display: flex;
-    border: 1.5px solid rgba(139,105,20,0.4);
-    border-radius: 4px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .set-switch label {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
-    padding: 4px 10px;
-    cursor: pointer;
-    color: var(--border);
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .set-switch input { display: none; }
-
-  .set-switch input:checked + label {
-    background: var(--border);
-    color: var(--parchment);
-  }
-
-  /* Radio group for expansions */
-  .radio-group {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .radio-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-  }
-
-  .radio-row input[type=radio] {
-    accent-color: var(--border);
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-    cursor: pointer;
-  }
-
-  .radio-label {
-    font-family: 'Crimson Text', serif;
-    font-size: 0.92rem;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .settings-done {
-    font-family: 'Cinzel', serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    padding: 10px;
-    background: var(--border);
-    color: var(--parchment);
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-
-  .settings-done:hover {
-    background: #a07810;
-  }
-
-  /* Skills panel — desktop: always visible side column */
-  .skills-area {
-    flex: 1;
-    min-width: 220px;
-    max-width: 340px;
-    display: flex !important;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
-  }
-
-  /* Hide skills panel when empty (no skills mode) */
-  .skills-area:empty {
-    display: none !important;
-  }
-
-  .skill-card {
-    background: var(--parchment);
-    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    border-radius: 8px;
-    border: 2px solid var(--border);
-    box-shadow: 0 4px 16px var(--shadow);
-    padding: 12px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-
-  .skill-cost-badge {
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--ink);
-    background: #d4a017;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  }
-
-  .skill-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .skill-desc {
-    font-family: 'Crimson Text', serif;
-    font-size: 1.05rem;
-    color: var(--ink);
-    line-height: 1.4;
-  }
-
-  .skill-shape {
-    display: flex;
-    justify-content: center;
-    padding-top: 10px;
-    border-top: 1px solid rgba(139,105,20,0.2);
-  }
-</style>
-</head>
-<body>
-
-<!-- Header: title + status, centered -->
-<div class="header-bar">
-  <h1>Cartographers</h1>
-  <div class="status-row">
-    <div class="season-status" id="seasonStatus">✦ Spring ✦</div>
-    <div class="time-status" id="timeStatus" onclick="showSeasonLogModal()">⏳ Time: 0</div>
-  </div>
-</div>
-
-<!-- Resume banner (replaces controls when shown) -->
-
-<!-- Three-panel main area -->
-<div class="main-panels">
-
-  <!-- Left: Skills (hidden when not in use via :empty) -->
-  <div class="skills-area" id="skillsArea"></div>
-
-  <!-- Centre: Explore card -->
-  <div class="explore-panel">
-    <div class="resume-banner" id="resumeBanner" style="display:none">
-      <span class="resume-text">Game in progress — resume?</span>
-      <div class="resume-btns">
-        <button class="btn-resume-yes" onclick="resumeGame()">Resume</button>
-        <button class="btn-resume-no" onclick="resetAndClear()">New Game</button>
-      </div>
-    </div>
-
-    <div class="resume-banner" id="earlySeasonBanner" style="display:none">
-      <span class="resume-text" id="earlySeasonText">Season not finished — advance anyway?</span>
-      <div class="resume-btns">
-        <button class="btn-resume-yes" onclick="confirmNextSeason()">Advance</button>
-        <button class="btn-resume-no" onclick="cancelNextSeason()">Stay</button>
-      </div>
-    </div>
-
-    <div class="card-area" id="cardArea" onclick="handleCardClick()">
-      <div class="card" id="card">
-        <div class="card-face card-back">
-          <span class="card-back-text">✦ EXPLORE ✦</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right: Edicts -->
-  <div class="edict-area" id="edictArea">
-  </div>
-
-</div>
-
-<!-- Controls footer, centered -->
-<div class="header-controls" id="controlsDiv">
-  <button class="btn-season" onclick="nextSeasonAndSave()">Next Season</button>
-  <button class="btn-reset" id="resetBtn" onclick="resetAndClear()">Reset</button>
-  <button class="btn-gear" onclick="openSettings()" title="Settings">⚙</button>
-</div>
-
-<!-- Tabs: hidden on desktop but kept for JS compatibility -->
-<div class="tabs" style="display:none">
-  <button class="tab-btn" id="tabSkills" onclick="showTab('skills')">⚒ Skills</button>
-  <button class="tab-btn active" id="tabExplore" onclick="showTab('explore')">✦ Explore</button>
-  <button class="tab-btn" id="tabEdicts" onclick="showTab('edicts')">⚖ Edicts</button>
-</div>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-panel" id="modalPanelContent">
-    </div>
-</div>
-
-<div class="settings-overlay" id="settingsOverlay">
-  <div class="settings-panel">
-    <div class="settings-title">
-      Settings
-      <button class="settings-close" onclick="closeSettings()">✕</button>
-    </div>
-
-    <p class="settings-notice">Changes take effect on next Reset.</p>
-
-    <div class="settings-section">
-      <div class="settings-section-title">General Options</div>
-      <div class="setting-row">
-        <span class="setting-label">Explore card set</span>
-        <div class="set-switch">
-          <input type="radio" name="cardSet" id="set1" value="1" checked onchange="markPending()">
-          <label for="set1">Set 1</label>
-          <input type="radio" name="cardSet" id="set2" value="2" onchange="markPending()">
-          <label for="set2">Set 2</label>
-        </div>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Ruins</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optRuins" checked onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Heroes</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optHeroes" checked onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Skills</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optSkills" onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Hornhelm Market</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optHornhelm" onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Stonespine Mountains</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optStonespine" onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-label">Solo mode</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="optSolo" checked onchange="markPending()">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Expansion</div>
-      <div class="radio-group">
-        <label class="radio-row">
-          <input type="radio" name="expansion" value="none" checked onchange="markPending()">
-          <span class="radio-label"><b>None</b></span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="expansion" value="affril" onchange="markPending()">
-          <span class="radio-label"><b>Affril</b> | Plane of Knowledge</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="expansion" value="undercity" onchange="markPending()">
-          <span class="radio-label"><b>Undercity</b> | Depths of Sabek</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="expansion" value="kethra" onchange="markPending()">
-          <span class="radio-label"><b>Kethra's Steppe</b> | Redtooth & Goldbelly</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="expansion" value="nebblis" onchange="markPending()">
-          <span class="radio-label"><b>Nebblis</b> | Plane of Flame</span>
-        </label>
-      </div>
-    </div>
-
-    <button class="settings-done" onclick="closeSettings()">Done</button>
-  </div>
-</div>
-
-<script>
 // ── Colours ────────────────────────────────────────────────────────────────
-const TERRAIN_COLORS = {
-  forest:    '#4a7c59',
-  farm:      '#d4a017',
-  village:   '#c0392b',
-  water:     '#2980b9',
-  monster:   '#7d3c98',
-  hero:      '#6b7280',
-  mountain:  '#8b5e34',
-  lava:      '#d1d5db',
-  rift:      '#888888',
-  attacked:  null,   // rendered via CSS ::after dot, no fill color
-  ambiguous: null,   // rendered via CSS dashed outline, no fill color
-};
-
-// ── Seasons ────────────────────────────────────────────────────────────────
-const SEASONS = [
-  { name: 'Spring', color: '#7ecc96', limit: 8 },
-  { name: 'Summer', color: '#a247c9', limit: 7 },
-  { name: 'Fall',   color: '#c45e1a', limit: 7 },
-  { name: 'Winter', color: '#b8d4e8', limit: 6 },
-];
-
-// ── Edict columns ──────────────────────────────────────────────────────────
-const COL_LETTERS = ['A','B','C','D'];
-const COL_SEASONS = [[0,3],[0,1],[1,2],[2,3]];
+let TERRAIN_COLORS;
+let SEASONS;
+let COL_LETTERS;
+let COL_SEASONS;
+let EDICT_GROUPS_BASE;
+let EXPANSION_SPATIAL;
+let EXPLORE_SET_1;
+let EXPLORE_SET_2;
+let RUINS_CARDS;
+let NEBBLIS_CARDS;
+let STONESPINE_CARDS;
+let MONSTER_POOL_BASE;
+let HERO_POOL_BASE;
+let SKILLS_POOL;
 
 function getEdictBadgeStyle(groupName) {
   switch (groupName) {
@@ -1291,185 +28,7 @@ function getEdictBadgeStyle(groupName) {
   }
 }
 
-// ── Edict groups ───────────────────────────────────────────────────────────
-const EDICT_GROUPS_BASE = [
-  {
-    name: 'Forest',
-    cards: [
-      { desc: '1 pt per Forest square surrounded on all sides by filled squares or the map edge.', solo: 17 },
-      { desc: '3 pts per Mountain connected to another Mountain by a continuous Forest cluster.', solo: 18 },
-      { desc: '1 pt per Forest square touching the map edge.', solo: 25 },
-      { desc: '1 pt per row and per column that contains at least one Forest square.', solo: 22 },
-      { desc: '6 pts per Forest cluster that: I) has 5+ squares and II) is <b>not</b> next to a Village', solo: 18 },
-      { desc: '2 pts per square in your longest unbroken column of Forest.', solo: 16 },
-      { desc: '4 pts per row containing 3+ Forest squares.', solo: 24 },
-      { desc: '2 pts per Forest square surrounded on all sides by Forest squares or the map edge.', solo: 22 },
-    ]
-  },
-  {
-    name: 'Farm & Water',
-    cards: [
-      { desc: '2 pts per Water square next to a Mountain. 1 pt per Farm square next to a Mountain.', solo: 22 },
-      { desc: '3 pts per Farm square on a Ruin space. 1 pt per Water square next to a Ruin space.', solo: 20 },
-      { desc: '3 pts per cluster of Water or Farm not touching another Farm/Water cluster or the map edge.', solo: 27 },
-      { desc: '1 pt per Farm square next to a Water square, and 1 pt per Water square next to a Farm square.', solo: 24 },
-      { desc: '7 pts per cluster of Farm touching 3+ Water squares.', solo: 12 },
-      { desc: '5 pts per Mountain connected to a Farm by a continuous cluster of Water.', solo: 15 },
-      { desc: '4 pts per Water square touching two or more Farm squares.', solo: 14 },
-      { desc: '4 pts per column containing an equal number of Farm and Water squares (min 1 of each).', solo: 18 },
-    ]
-  },
-  {
-    name: 'Village',
-    cards: [
-      { desc: '3 pts per Village cluster adjacent to 3 or more different terrain types (Mountains and Monsters count).', solo: 21 },
-      { desc: '1 pt per square in your largest Village cluster <b>not</b> touching a Mountain.', solo: 16 },
-      { desc: '8 pts per Village cluster containing 6+ squares.', solo: 16 },
-      { desc: '2 pts per square in your second largest Village cluster.', solo: 20 },
-      { desc: '7 pts per Village cluster containing a 1x4 or 4x1 rectangle.', solo: 14 },
-      { desc: 'Choose a Village cluster. 1 pt per row and per column that contains at least one square from <b>that cluster.</b>', solo: 16 },
-      { desc: 'Choose a Village cluster. 1 pt per empty square touching <b>that cluster.</b>', solo: 12 },
-      { desc: '6 pts per Village cluster containing a 2x2 square.', solo: 12 },
-    ]
-  },
-  {
-    name: 'Spatial',
-    cards: [
-      { desc: '3 pts per row in your largest completely filled square region.', solo: 24 },
-      { desc: '1 pt per empty square surrounded on all four sides by filled squares or the map edge.', solo: 20 },
-      { desc: '3 pts per filled diagonal line touching both the left and bottom edges of the map.', solo: 24 },
-      { desc: '6 pts per completely filled row or column.', solo: 24 },
-      { desc: '4 pts per cluster of <b>exactly</b> 3 empty squares surrounded by filled squares or the edge of the map.', solo: 30 },
-      { desc: '4 pts per row containing 5 different terrain types (Mountains, Monsters, and Heroes are each a terrain type).', solo: 28 },
-      { desc: '7 pts per completely filled row or column that contains a Mountain.', solo: 28 },
-      { desc: '10 pts per completely filled <b>odd-numbered</b> column.', solo: 30 },
-    ]
-  },
-];
-
-const EXPANSION_SPATIAL = {
-  affril: {
-    name: 'Affril',
-    cards: [
-      { desc: '1 pt per square in the longest complete row on each island.', solo: 15 },
-      { desc: '5 pts per island with a Mountain surrounded on all sides by filled squares or the map/island edge.', solo: 10 },
-      { desc: '7 pts per island with at least 1 Forest, 1 Farm, 1 Water, and 1 Village square.', solo: 5 },
-    ]
-  },
-  undercity: {
-    name: 'Undercity',
-    cards: [
-      { desc: '5 pts per Mountain connected to a ruin by a cluster of the same terrain type as the ruin is filled with.', solo: 20 },
-      { desc: '5 pts per <b>non-Mountain</b> terrain type adjacent to the bottom edge of the map.', solo: 30 },
-      { desc: '8 pts per completely filled <b>underground</b> row or column.', solo: 20 },
-    ]
-  },
-  kethra: {
-    name: "Kethra's Steppe",
-    cards: [
-      { desc: '8 pts per lit beacon. <b>Minus</b> 1 pt per empty space in the same row or column as a lit beacon.', solo: 16 },
-      { desc: '<b>Minus</b> 6 pts per lit beacon. Plus 2 pts per cluster in range of a lit beacon.', solo: 12 },
-      { desc: '12 pts per lit beacon. <b>Minus</b> 2 pts for each empty square in range of a lit beacon.', solo: 16 },
-    ]
-  },
-};
-
-// ── Explore card sets ──────────────────────────────────────────────────────
-const EXPLORE_SET_1 = [
-  { type:'terrain', title:'Forgotten Forest',  time:1, shapes:[{ forest:[[1,1],[2,2]], badge:'coin' }, { forest:[[1,1],[2,1],[2,2],[3,2]] }] },
-  { type:'terrain', title:'Treetop Village',   time:2, shapes:[{ forest:[[1,1],[2,1],[2,2],[3,2],[4,2]] }, { village:[[1,1],[2,1],[2,2],[3,2],[4,2]] }] },
-  { type:'terrain', title:'Hamlet',            time:1, shapes:[{ village:[[1,1],[2,1],[2,2]], badge:'coin' }, { village:[[1,1],[2,1],[3,1],[2,2],[3,2]] }] },
-  { type:'terrain', title:'Marshlands',        time:2, shapes:[{ forest:[[1,1],[1,2],[1,3],[2,2],[3,2]] }, { water:[[1,1],[1,2],[1,3],[2,2],[3,2]] }] },
-  { type:'terrain', title:'Fishing Village',   time:2, shapes:[{ village:[[1,1],[2,1],[3,1],[4,1]] }, { water:[[1,1],[2,1],[3,1],[4,1]] }] },
-  { type:'terrain', title:'Great River',       time:1, shapes:[{ water:[[1,1],[2,1],[3,1]], badge:'coin' }, { water:[[1,1],[2,1],[2,2],[3,2],[3,3]] }] },
-  { type:'terrain', title:'Orchard',           time:2, shapes:[{ forest:[[1,1],[2,1],[3,1],[1,2]] }, { farm:[[1,1],[2,1],[3,1],[1,2]] }] },
-  { type:'terrain', title:'Homestead',         time:2, shapes:[{ village:[[1,1],[2,1],[3,1],[2,2]] }, { farm:[[1,1],[2,1],[3,1],[2,2]] }] },
-  { type:'terrain', title:'Hinterland Stream', time:2, shapes:[{ water:[[3,1],[3,2],[3,3],[2,3],[1,3]] }, { farm:[[3,1],[3,2],[3,3],[2,3],[1,3]] }] },
-  { type:'terrain', title:'Farmland',          time:1, shapes:[{ farm:[[1,1],[2,1]], badge:'coin' }, { farm:[[2,1],[1,2],[2,2],[3,2],[2,3]] }] },
-  { type:'terrain', title:'Rift Lands',        time:0, shapes:[{ ambiguous:[[1,1]] }], terrains:['forest','farm','village','water','monster','hero'] },
-];
-
-const EXPLORE_SET_2 = [
-  { type:'terrain', title:'Timber Grove',        time:1, shapes:[{ forest:[[1,1],[2,1],[2,2]], badge:'coin' }, { forest:[[1,1],[2,1],[1,3],[2,3]], ambiguous:[[1,2],[2,2]] }] },
-  { type:'terrain', title:'Woodland Crossroads', time:2, shapes:[{ forest:[[2,1],[1,2],[2,2],[3,2],[2,3]] }, { village:[[2,1],[1,2],[2,2],[3,2],[2,3]] }] },
-  { type:'terrain', title:'Settlement',          time:1, shapes:[{ village:[[1,1],[2,1]], badge:'coin' }, { village:[[3,1],[3,2],[2,2],[2,3],[1,3]] }] },
-  { type:'terrain', title:'Mangrove Swamp',      time:2, shapes:[{ forest:[[1,1],[1,2],[2,1],[3,1],[3,2]] }, { water:[[1,1],[1,2],[2,1],[3,1],[3,2]] }] },
-  { type:'terrain', title:'Coastal Encampment',  time:2, shapes:[{ village:[[1,1],[2,1],[3,1],[1,2]] }, { water:[[1,1],[2,1],[3,1],[1,2]] }] },
-  { type:'terrain', title:'Lagoon',              time:1, shapes:[{ water:[[1,2],[2,1]], badge:'coin' }, { water:[[2,1],[1,2],[2,2],[3,2]] }] },
-  { type:'terrain', title:'Wildwood Garden',     time:2, shapes:[{ forest:[[2,1],[3,1],[1,2]] }, { farm:[[2,1],[3,1],[1,2]] }] },
-  { type:'terrain', title:'Frontier Dwelling',   time:2, shapes:[{ village:[[3,1],[1,2],[2,2],[3,2],[3,3]] }, { farm:[[3,1],[1,2],[2,2],[3,2],[3,3]] }] },
-  { type:'terrain', title:'Hillside Terrace',    time:2, shapes:[{ water:[[1,1],[1,2],[2,1],[2,2]] }, { farm:[[1,1],[1,2],[2,1],[2,2]] }] },
-  { type:'terrain', title:'Pasture',             time:1, shapes:[{ farm:[[1,1],[1,3]], ambiguous:[[1,2]], badge:'coin' }, { farm:[[2,1],[2,2],[1,2],[1,3]] }] },
-  { type:'terrain', title:'Kethra\'s Gates',     time:0, shapes:[{ ambiguous:[[1,1]] }], terrains:['forest','farm','village','water','monster','hero'] },
-];
-
-const RUINS_CARDS = [
-  { type:'ruins', title:'Outpost Ruins' },
-  { type:'ruins', title:'Temple Ruins' },
-];
-
-const NEBBLIS_CARDS = [
-  { type:'terrain', title:'Lava Flow',       time:0, shapes:[{ lava:[[1,1],[1,2],[1,3]] }] },
-  { type:'terrain', title:'Seismic Tremors', time:0, shapes:[{ lava:[[1,1],[1,2]] }] },
-  { type:'terrain', title:'Rain of Fire',    time:1, shapes:[{ lava:[[1,1]], badge:'2x' }, { lava:[[1,1],[1,2],[1,3],[2,3]], badge:'coin' }], text: 'Left choice is 2x single squares.' },
-];
-
-const STONESPINE_CARDS = [
-  { type:'terrain', title:'Stonespine Mountains', time:0, shapes:[{ mountain:[[1,1]] }], text: 'When surrounded, gain a coin <i>(just like printed mountains)</i>.' },
-];
-
-// ── Creature pools ─────────────────────────────────────────────────────────
-const MONSTER_POOL_BASE = [
-  { type:'monster', title:'Flayer Incursion',    shapes:[{ monster:[[1,1],[2,1],[2,2]] }], corner:'top-right', dir:'counterclockwise' },
-  { type:'monster', title:'Ogre Charge',         shapes:[{ monster:[[1,1],[1,2],[2,2],[2,1]] }], corner:'bottom-left', dir:'counterclockwise' },
-  { type:'monster', title:'Ratman Strike',       shapes:[{ monster:[[1,1],[1,2],[1,3]] }], corner:'bottom-right', dir:'clockwise' },
-  { type:'monster', title:'Goblin Attack',       shapes:[{ monster:[[1,1],[2,2],[3,3]] }], corner:'bottom-right', dir:'counterclockwise' },
-  { type:'monster', title:'Kobold Onslaught',    shapes:[{ monster:[[1,1],[2,1],[3,1],[2,2]] }], corner:'bottom-left', dir:'clockwise' },
-  { type:'monster', title:'Gnoll Raid',          shapes:[{ monster:[[1,1],[1,2],[2,1],[3,1],[3,2]] }], corner:'top-left', dir:'counterclockwise' },
-  { type:'monster', title:'Insectoid Invasion',  shapes:[{ monster:[[2,1],[3,1],[1,2],[2,2]] }], corner:'top-left', dir:'clockwise' },
-  { type:'monster', title:'Bugbear Assault',     shapes:[{ monster:[[1,1],[2,1],[1,3],[2,3]], ambiguous:[[1,2],[2,2]] }], corner:'top-right', dir:'clockwise' },
-  { type:'monster', title:'Gorgon Gaze',         shapes:[{ monster:[[1,1],[2,2],[1,3]], badge:'alert' }], corner:'bottom-right', dir:'clockwise', text: 'Immediately destroy an adjacent non-Mountain square.' },
-  { type:'monster', title:'Frost Giant Advance', shapes:[{ monster:[[1,1],[2,2],[1,3]], badge:'alert' }], corner:'top-right', dir:'counterclockwise', text: '<b>Label this monster.</b> After surrounding/destroying this monster, fill a scouted square <b>or</b> fill a ruins square with any non-Mountain terrain.' },
-  { type:'monster', title:'Zombie Plague',       shapes:[{ monster:[[1,1]], badge:'alert' }], corner:'top-left', dir:'counterclockwise', text: '<b>Label this monster.</b> After scoring each season, draw a Zombie in each empty square next to a Zombie.' },
-  { type:'monster', title:'Giant Troll Ravage',  shapes:[{ monster:[[1,1],[1,2],[1,3],[2,2]], badge:'alert' }], corner:'top-right', dir:'clockwise', text: '<b>Label this monster.</b> After scoring each season, destroy an adjacent empty square.' },
-  { type:'monster', title:'Dragon Inferno',      shapes:[{ monster:[[3,1],[2,1],[2,2],[2,3],[1,3]], badge:'alert' }], corner:'bottom-left', dir:'counterclockwise', text: '<b>Label this monster.</b> After surrounding/destroying this monster, gain 3 coins.' },
-  { type:'monster', title:'Dire Wolf Prowl',     shapes:[{ monster:[[2,1],[1,2],[1,3]], badge:'alert' }], corner:'bottom-left', dir:'clockwise', text: 'Immediately destroy an <b>empty</b> scouted or ruins square.' },
-  { type:'monster', title:'Slime',               shapes:[{ monster:[[1,1],[1,2],[2,1],[2,2]], badge:'alert' }], corner:'bottom-left', dir:'clockwise', text: '<b>Label this monster.</b> After surrounding/destroying this monster, draw two 1x1 monsters in empty squares on your map.' },
-];
-
-const HERO_POOL_BASE = [
-  { type:'hero', title:'Freyla the True',    shapes:[{ hero:[[1,1]], attacked:[[1,2],[1,3],[1,4]]}] },
-  { type:'hero', title:'Dobrik of Lorkheim', shapes:[{ hero:[[2,2]], attacked:[[2,1],[1,2],[3,2],[2,3]] }] },
-  { type:'hero', title:'Wren the Lioness',   shapes:[{ hero:[[2,1]], attacked:[[1,3],[2,3],[3,3]], ambiguous:[[2,2]] }] },
-  { type:'hero', title:'Dal of Jolev',       shapes:[{ hero:[[2,2]], attacked:[[1,1],[1,3],[3,1],[3,3]] }] },
-  { type:'hero', title:'Yuvi Twohearts',     shapes:[{ hero:[[1,2]], attacked:[[1,1],[1,4],[1,5]], ambiguous:[[1,3]] }] },
-  { type:'hero', title:'Immortal Knight',    shapes:[{ hero:[[2,2]], attacked:[[2,1],[1,1],[1,2],[1,3]] }] },
-  { type:'hero', title:'Plex the Tyrant',    shapes:[{ hero:[[3,3]], attacked:[[1,1],[2,2],[2,4],[1,5]], ambiguous:[[1,2],[1,3],[1,4],[2,3]] }] },
-  { type:'hero', title:'Hazan the Mighty',   shapes:[{ hero:[[2,2]], attacked:[[3,1],[3,2],[1,2],[1,3]]}]  },
-  { type:'hero', title:'Chieftain Dreni',    shapes:[{ hero:[[2,1]], attacked:[[1,3],[2,3],[2,4]], ambiguous:[[2,2]] }], text: 'This hero can be drawn in a scouted square.' },
-  { type:'hero', title:'Hortgully',          shapes:[{ hero:[[2,2]], attacked:[[1,1],[2,1],[1,3],[2,3]], ambiguous:[[2,2]] }], text: 'If drawn next to a mountain, gain a coin.' },
-];
-
-const SKILLS_POOL = [
-  { cost: 1, desc: '<b>Subvert</b>: Draw a single square of any non-Mountain terrain instead of the available shapes.', shape: { ambiguous: [[1,1]] } },
-  { cost: 1, desc: '<b>Sense Evil</b>: Draw this hero adjacent to the drawn shape.', shape: { hero: [[2,2]], attacked: [[1,1],[1,3]] } },
-  { cost: 1, desc: '<b>Intimidate</b>: Destroy a non-Mountain square on your map sheet.' },
-  { cost: 1, desc: '<b>Sleight of Hand</b>: Draw a 3x1 shape instead of one of the available shapes.', shape: { ambiguous: [[1,1],[1,2],[1,3]] } },
-  { cost: 1, desc: '<b>Manipulate</b>: Break your chosen non-Monster shape into two separate shapes.' },
-  { cost: 0, desc: '<b>Summon</b>: If the card was a Monster, draw the Monster with +1/-1 square (min. 1). ' },
-  { cost: 3, desc: '<b>Haggle</b>: Draw both options from the explore card.' },
-  { cost: 1, desc: '<b>Disguise</b>: Also draw a single square filled with both Water <b>and</b> Forest terrain.', shape: { ambiguous: [[1,1]] } },
-  { cost: 1, desc: '<b>Cure Wounds</b>: Draw an additional 2x1 shape (of an available terrain) adjacent to a Monster.' },
-  { cost: 2, desc: '<b>Acrobatics</b>: If the card was a Monster, the shape drawn <b>on</b> your map is a 2x1 instead.', shape: { monster: [[1,1],[1,2]] } },
-  { cost: 0, desc: '<b>Move Silently</b>: Draw the shape overhanging the edge of the map. (Don\'t draw the overhanging part.)' },
-  { cost: 1, desc: '<b>Diplomacy</b>: Also draw a single square filled with both Farm <b>and</b> Village terrain.', shape: { ambiguous: [[1,1]] } },
-  { cost: 0, desc: '<b>Search</b>: Draw the shape with +1 square.'},
-  { cost: 0, desc: '<b>Knowledge</b>: Draw the chosen shape with Village terrain instead.'},
-  { cost: 3, desc: '<b>Concentrate</b>: Draw the chosen <b>non-Monster</b> shape a second time with the same terrain.'},
-  { cost: 1, desc: '<b>Negotiate</b>: Draw a 2x2 shape instead of one of the available shapes.', shape: { ambiguous: [[1,1],[1,2],[2,1],[2,2]] } },
-];
-
-// ── Settings state ─────────────────────────────────────────────────────────
+// Settings state
 let settings = {
   cardSet:    1,
   ruins:      true,
@@ -1481,6 +40,7 @@ let settings = {
   expansion:  'none',
 };
 let settingsPending = false;
+let activeTab = 'explore';
 
 // ── Game state ─────────────────────────────────────────────────────────────
 let deck          = [];
@@ -1762,7 +322,7 @@ function handleCardClick() {
 // ── Edict rendering ────────────────────────────────────────────────────────
 function renderEdicts() {
   const area = document.getElementById('edictArea');
-  const cardsHtml = edicts.map((e, i) => {
+  area.innerHTML = edicts.map((e, i) => {
     const soloTag = settings.solo
       ? `<span class="solo-score">−${e.solo}</span>`
       : '';
@@ -1801,24 +361,35 @@ function renderEdicts() {
         </div>
       </div>`;
   }).join('');
-  // Preserve the panel label (first child) and replace the rest
-  const label = area.querySelector('.panel-label');
-  area.innerHTML = '';
-  if (label) area.appendChild(label);
-  area.insertAdjacentHTML('beforeend', cardsHtml);
 }
 
-// ── Tab switching — no-op on desktop (all panels always visible) ───────────
+// ── Tab switching ──────────────────────────────────────────────────────────
 function showTab(tab) {
-  // Desktop: all panels visible; tab buttons hidden. Nothing to toggle.
-  // Keep stub so JS references don't error.
+  const resumePending = document.getElementById('resumeBanner').style.display !== 'none';
+  const confirmationPending = document.getElementById('earlySeasonBanner').style.display !== 'none';
+  if (resumePending || confirmationPending) tab = 'explore';
+  if (tab === 'skills' && !settings.skills) tab = 'explore';
+  activeTab = tab;
+  const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+  const displayFor = panel => isLandscape ? '' : tab === panel ? 'flex' : 'none';
+  document.getElementById('explorePanel').style.display = displayFor('explore');
+  document.getElementById('edictArea').style.display    = displayFor('edicts');
+  document.getElementById('skillsArea').style.display   = displayFor('skills');
+  document.getElementById('tabExplore').classList.toggle('active', tab === 'explore');
+  document.getElementById('tabEdicts').classList.toggle('active',  tab === 'edicts');
+  document.getElementById('tabSkills').classList.toggle('active',  tab === 'skills');
 }
 
 // ── Tab visibility ─────────────────────────────────────────────────────────
 function updateTabVisibility() {
-  // Desktop: skills panel visibility is controlled by :empty CSS rule.
-  // Nothing to do here.
+  const skillsTab = document.getElementById('tabSkills');
+  skillsTab.style.display = settings.skills ? '' : 'none';
+  if (!settings.skills && activeTab === 'skills') activeTab = 'explore';
+  showTab(activeTab);
 }
+
+window.addEventListener('resize', () => showTab(activeTab));
+window.addEventListener('orientationchange', () => showTab(activeTab));
 
 // ── Skills ─────────────────────────────────────────────────────────────────
 function pickSkills() {
@@ -1866,7 +437,7 @@ function renderShape(shapeDef) {
   const minC = Math.min(...cols), maxC = Math.max(...cols);
 
   let html = `<div class="grid-wrap">`;
-  html += `<div class="shape-grid" style="grid-template-columns: repeat(${maxC-minC+1}, 30px); grid-template-rows: repeat(${maxR-minR+1}, 30px);">`;
+  html += `<div class="shape-grid" style="grid-template-columns: repeat(${maxC-minC+1}, 18px); grid-template-rows: repeat(${maxR-minR+1}, 18px);">`;
   for (let r = minR; r <= maxR; r++) {
     for (let c = minC; c <= maxC; c++) {
       const terrain = cellMap[`${r},${c}`];
@@ -1897,9 +468,9 @@ function renderShape(shapeDef) {
 
 // ── Solo monster placement diagram ─────────────────────────────────────────
 function renderPlacementDiagram(corner, dir, size) {
-  const S = 12;
-  const R = 3;
-  const PAD = 16;
+  const S = 6;
+  const R = 1.8;
+  const PAD = 10;
   const GRID = 2 * S;
   const W = GRID + 2 * PAD;
   const H = GRID + 2 * PAD;
@@ -1919,14 +490,14 @@ function renderPlacementDiagram(corner, dir, size) {
       const cx = ox + c * S;
       const cy = oy + r * S;
       const isCorner = r === cr && c === cc;
-      dots += `<circle cx="${cx}" cy="${cy}" r="${isCorner ? 5 : R}"
+      dots += `<circle cx="${cx}" cy="${cy}" r="${isCorner ? 2.8 : R}"
         fill="${isCorner ? '#7d3c98' : 'rgba(44,26,14,0.2)'}" />`;
     }
   }
 
   const px = ox + cc * S;
   const py = oy + cr * S;
-  const arcR = 14;
+  const arcR = 8;
 
   const arcAngles = {
     'top-left':     { cw: [180, 270], ccw: [270, 180] },
@@ -2115,14 +686,19 @@ function renderLogIcons(cardData) {
 
   let sequence;
   if (terrains.length === 1) {
+    // Two distinct shape options of the same terrain -> shape, terrain, shape.
+    // A single shape option (e.g. Lava Flow, monsters, heroes) -> terrain, shape.
     if (shapeOptions.length >= 2) {
       sequence = `${shape(getShapeCells(shapeOptions[0]))}${t(terrains[0])}${shape(getShapeCells(shapeOptions[1]))}`;
     } else {
       sequence = `${t(terrains[0])}${shape(getShapeCells(shapeOptions[0]))}`;
     }
   } else if (terrains.length === 2) {
+    // Both terrain options share the same physical shape -> just show it once.
     sequence = `${t(terrains[0])}${shape(getShapeCells(shapeOptions[0]))}${t(terrains[1])}`;
   } else {
+    // Rare cards with more than two terrain types (e.g. Rift Lands) fall back
+    // to just showing the terrain icons.
     sequence = terrains.map(t).join('');
   }
 
@@ -2167,9 +743,9 @@ function renderCard(cardData) {
     if (!settings.solo && cardData.dir) {
       dirSuffix = cardData.dir === 'clockwise' ? ' · Pass right →' : ' · ← Pass left';
     }
-    const monsterIcon = renderSingleTerrainIcon('monster', 30);
+    const monsterIcon = renderSingleTerrainIcon('monster', 22);
     const placementIcon = settings.solo && cardData.corner
-      ? renderPlacementDiagram(cardData.corner, cardData.dir, 34)
+      ? renderPlacementDiagram(cardData.corner, cardData.dir, 24)
       : '';
     const icon = `<span class="terrain-icon-group">${monsterIcon}${placementIcon}</span>`;
     const titleBlock = `<div class="card-title-block">
@@ -2186,7 +762,7 @@ function renderCard(cardData) {
     const heroShape = Object.assign({}, cardData.shapes[0] || {});
     if (!heroShape.attacked && cardData.attacked) heroShape.attacked = cardData.attacked;
     const baseName = cardData.title ? cardData.title : 'Hero';
-    const icon = renderTerrainIcons(['hero'], 28);
+    const icon = renderTerrainIcons(['hero'], 22);
     const titleBlock = `<div class="card-title-block">
            ${icon}
            <div class="card-title-text">
@@ -2225,7 +801,7 @@ function renderCard(cardData) {
       shapesHtml += `<div class="shape-option">${renderShape(shapes[1])}</div>`;
     }
 
-    const icon = renderTerrainIcons(terrains, 28);
+    const icon = renderTerrainIcons(terrains, 22);
     const terrainSubtitle = terrains.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(' · ');
 
     const titleBlock = cardData.title
@@ -2256,15 +832,7 @@ function renderCard(cardData) {
 }
 
 // ── Persistence ────────────────────────────────────────────────────────────
-const CARD_POOLS = {
-  set1:       EXPLORE_SET_1,
-  set2:       EXPLORE_SET_2,
-  ruins:      RUINS_CARDS,
-  nebblis:    NEBBLIS_CARDS,
-  monster:    MONSTER_POOL_BASE,
-  hero:       HERO_POOL_BASE,
-  stonespine: STONESPINE_CARDS,
-};
+let CARD_POOLS;
 
 function cardToRef(card) {
   for (const [pool, arr] of Object.entries(CARD_POOLS)) {
@@ -2333,6 +901,7 @@ function resumeGame() {
 
   document.getElementById('resumeBanner').style.display = 'none';
   document.getElementById('controlsDiv').style.display  = '';
+  document.body.classList.remove('resume-pending');
 
   settings = { ...state.settings };
   applySettingsToUI(settings);
@@ -2392,6 +961,7 @@ function deal() {
 function resetAndClear() {
   clearSave();
   lastDrawnCard = null;
+  document.body.classList.remove('resume-pending', 'early-season-pending');
   document.getElementById('resumeBanner').style.display = 'none';
   document.getElementById('controlsDiv').style.display  = '';
   reset();
@@ -2402,6 +972,8 @@ function nextSeasonAndSave() {
   if (timeThisSeason < season.limit) {
     // Timer not finished — show confirmation banner
     const remaining = season.limit - timeThisSeason;
+    document.body.classList.add('early-season-pending');
+    showTab('explore');
     document.getElementById('earlySeasonText').textContent =
       `${remaining} time remaining in ${season.name} — advance anyway?`;
     document.getElementById('controlsDiv').style.display    = 'none';
@@ -2414,6 +986,7 @@ function nextSeasonAndSave() {
 
 function confirmNextSeason() {
   document.getElementById('earlySeasonBanner').style.display = 'none';
+  document.body.classList.remove('early-season-pending');
   document.getElementById('controlsDiv').style.display        = '';
   lastDrawnCard = null;
   nextSeason();
@@ -2421,13 +994,14 @@ function confirmNextSeason() {
 
 function cancelNextSeason() {
   document.getElementById('earlySeasonBanner').style.display = 'none';
+  document.body.classList.remove('early-season-pending');
   document.getElementById('controlsDiv').style.display        = '';
 }
 
-(function init() {
+function initializeCartographers() {
   const state = loadSave();
   if (state && state.version === 3 && state.seasonIndex !== undefined) {
-    // Desktop: controls stay visible; show resume banner as overlay prompt
+    document.body.classList.add('resume-pending');
     document.getElementById('resumeBanner').style.display = '';
     settings = { ...state.settings };
     seasonIndex    = state.seasonIndex;
@@ -2452,7 +1026,92 @@ function cancelNextSeason() {
   } else {
     reset();
   }
-})();
-</script>
-</body>
-</html>
+}
+
+const LONG_PRESS_MS = 600;
+let _ppTimer = null;
+let _ppFired = false;
+
+document.addEventListener('keydown', function(e) {
+  if (e.keyCode !== 179) return;
+  e.preventDefault();
+  if (e.repeat) return;
+
+  const settingsOpen = document.getElementById('settingsOverlay').classList.contains('visible');
+  const modalOpen = document.getElementById('modalOverlay').classList.contains('visible');
+  if (modalOpen || settingsOpen || _ppTimer || _ppFired) return;
+
+  _ppTimer = setTimeout(function() {
+    _ppFired = true;
+    const season = document.getElementById('seasonStatus');
+    const originalColor = season.style.color;
+    season.style.transition = 'none';
+    season.style.color = '#d4a017';
+    setTimeout(() => {
+      season.style.transition = '';
+      season.style.color = originalColor;
+    }, 525);
+    nextSeasonAndSave();
+  }, LONG_PRESS_MS);
+});
+
+document.addEventListener('keyup', function(e) {
+  if (e.keyCode !== 179) return;
+  e.preventDefault();
+  clearTimeout(_ppTimer);
+  _ppTimer = null;
+  if (_ppFired) {
+    _ppFired = false;
+    return;
+  }
+
+  const settingsOpen = document.getElementById('settingsOverlay').classList.contains('visible');
+  const modalOpen = document.getElementById('modalOverlay').classList.contains('visible');
+  if (modalOpen || settingsOpen) return;
+
+  handleCardClick();
+});
+
+
+async function loadCartographersData() {
+  const response = await fetch('./cartographers-data.json');
+  if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+  const data = await response.json();
+  if (!data || !Array.isArray(data.seasons) || !Array.isArray(data.exploreSet1) ||
+      !Array.isArray(data.exploreSet2) || !Array.isArray(data.edictGroupsBase) ||
+      !Array.isArray(data.monsterPoolBase) || !Array.isArray(data.skillsPool)) {
+    throw new Error('The JSON data file is missing required app data.');
+  }
+  TERRAIN_COLORS = data.terrainColors;
+  SEASONS = data.seasons;
+  COL_LETTERS = data.colLetters;
+  COL_SEASONS = data.colSeasons;
+  EDICT_GROUPS_BASE = data.edictGroupsBase;
+  EXPANSION_SPATIAL = data.expansionSpatial;
+  EXPLORE_SET_1 = data.exploreSet1;
+  EXPLORE_SET_2 = data.exploreSet2;
+  RUINS_CARDS = data.ruinsCards;
+  NEBBLIS_CARDS = data.nebblisCards;
+  STONESPINE_CARDS = data.stonespineCards;
+  MONSTER_POOL_BASE = data.monsterPoolBase;
+  HERO_POOL_BASE = data.heroPoolBase;
+  SKILLS_POOL = data.skillsPool;
+  CARD_POOLS = {
+    set1: EXPLORE_SET_1,
+    set2: EXPLORE_SET_2,
+    ruins: RUINS_CARDS,
+    nebblis: NEBBLIS_CARDS,
+    monster: MONSTER_POOL_BASE,
+    hero: HERO_POOL_BASE,
+    stonespine: STONESPINE_CARDS,
+  };
+  initializeCartographers();
+}
+
+loadCartographersData().catch(error => {
+  console.error('Failed to initialize the Cartographers app data.', error);
+  const loadError = document.getElementById('loadError');
+  loadError.textContent = 'Could not load cartographers-data.json: ' + error.message +
+    ' Open this page through a web server (not file://) and ensure the JSON file is beside it.';
+  loadError.hidden = false;
+});

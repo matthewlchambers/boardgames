@@ -144,9 +144,7 @@
 
   <!-- Edit each href (helper app file), --img (tile picture) and --pos (which part of the picture stays visible when cropped) to match your repo -->
   <nav>
-    <a class="tile" href="cartographers-desktop.html"
-       data-land="cartographers-firestick.html"
-       data-port="cartographers.html">
+    <a class="tile" href="cartographers/cartographers.html">
       <div class="photo" style="--img:url('images/cartographers.jpg'); --pos:72% 50%"></div>
       <div class="plate"><span class="name">Cartographers</span></div>
     </a>
@@ -154,13 +152,11 @@
       <div class="photo" style="--img:url('images/spirit-island.jpg'); --pos:52% 50%"></div>
       <div class="plate"><span class="name">Spirit Island</span></div>
     </a>
-    <a class="tile" href="welcome-to.html"
-       data-land="welcome-to-firestick.html"
-       data-port="welcome-to.html">
+    <a class="tile" href="welcome-to.html">
       <div class="photo" style="--img:url('images/welcome-to.jpg'); --pos:30% 50%"></div>
       <div class="plate"><span class="name">Welcome To&nbsp;. . .</span></div>
     </a>
-    <a class="tile" href="space-explorers-flavors.html">
+    <a class="tile" href="space-explorers.html">
       <div class="photo" style="--img:url('images/space-explorers.jpg'); --pos:50% 50%"></div>
       <div class="plate"><span class="name">Space Explorers</span></div>
     </a>
@@ -169,18 +165,5 @@
       <div class="plate"><span class="name">Steam-powered Auto-boggler</span></div>
     </a>
   </nav>
-  <script>
-    // Same test the CSS uses to switch between the row layout and the stacked layout
-    const landscape = window.matchMedia('(min-aspect-ratio: 1/1) and (min-width: 700px)');
-
-    function setLinks() {
-      document.querySelectorAll('a[data-land]').forEach(a => {
-        a.href = landscape.matches ? a.dataset.land : a.dataset.port;
-      });
-    }
-
-    setLinks();
-    window.addEventListener('resize', setLinks);
-  </script>
 </body>
 </html>

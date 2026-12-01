@@ -1,0 +1,2320 @@
+{
+  "terrainColors": {
+    "forest": "#4a7c59",
+    "farm": "#d4a017",
+    "village": "#c0392b",
+    "water": "#2980b9",
+    "monster": "#7d3c98",
+    "hero": "#6b7280",
+    "mountain": "#8b5e34",
+    "lava": "#d1d5db",
+    "rift": "#888888",
+    "attacked": null,
+    "ambiguous": null
+  },
+  "seasons": [
+    {
+      "name": "Spring",
+      "color": "#7ecc96",
+      "limit": 8
+    },
+    {
+      "name": "Summer",
+      "color": "#a247c9",
+      "limit": 7
+    },
+    {
+      "name": "Fall",
+      "color": "#c45e1a",
+      "limit": 7
+    },
+    {
+      "name": "Winter",
+      "color": "#b8d4e8",
+      "limit": 6
+    }
+  ],
+  "colLetters": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "colSeasons": [
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "edictGroupsBase": [
+    {
+      "name": "Forest",
+      "cards": [
+        {
+          "desc": "1 pt per Forest square surrounded on all sides by filled squares or the map edge.",
+          "solo": 17
+        },
+        {
+          "desc": "3 pts per Mountain connected to another Mountain by a continuous Forest cluster.",
+          "solo": 18
+        },
+        {
+          "desc": "1 pt per Forest square touching the map edge.",
+          "solo": 25
+        },
+        {
+          "desc": "1 pt per row and per column that contains at least one Forest square.",
+          "solo": 22
+        },
+        {
+          "desc": "6 pts per Forest cluster that: I) has 5+ squares and II) is <b>not</b> next to a Village",
+          "solo": 18
+        },
+        {
+          "desc": "2 pts per square in your longest unbroken column of Forest.",
+          "solo": 16
+        },
+        {
+          "desc": "4 pts per row containing 3+ Forest squares.",
+          "solo": 24
+        },
+        {
+          "desc": "2 pts per Forest square surrounded on all sides by Forest squares or the map edge.",
+          "solo": 22
+        }
+      ]
+    },
+    {
+      "name": "Farm & Water",
+      "cards": [
+        {
+          "desc": "2 pts per Water square next to a Mountain. 1 pt per Farm square next to a Mountain.",
+          "solo": 22
+        },
+        {
+          "desc": "3 pts per Farm square on a Ruin space. 1 pt per Water square next to a Ruin space.",
+          "solo": 20
+        },
+        {
+          "desc": "3 pts per cluster of Water or Farm not touching another Farm/Water cluster or the map edge.",
+          "solo": 27
+        },
+        {
+          "desc": "1 pt per Farm square next to a Water square, and 1 pt per Water square next to a Farm square.",
+          "solo": 24
+        },
+        {
+          "desc": "7 pts per cluster of Farm touching 3+ Water squares.",
+          "solo": 12
+        },
+        {
+          "desc": "5 pts per Mountain connected to a Farm by a continuous cluster of Water.",
+          "solo": 15
+        },
+        {
+          "desc": "4 pts per Water square touching two or more Farm squares.",
+          "solo": 14
+        },
+        {
+          "desc": "4 pts per column containing an equal number of Farm and Water squares (min 1 of each).",
+          "solo": 18
+        }
+      ]
+    },
+    {
+      "name": "Village",
+      "cards": [
+        {
+          "desc": "3 pts per Village cluster adjacent to 3 or more different terrain types (Mountains and Monsters count).",
+          "solo": 21
+        },
+        {
+          "desc": "1 pt per square in your largest Village cluster <b>not</b> touching a Mountain.",
+          "solo": 16
+        },
+        {
+          "desc": "8 pts per Village cluster containing 6+ squares.",
+          "solo": 16
+        },
+        {
+          "desc": "2 pts per square in your second largest Village cluster.",
+          "solo": 20
+        },
+        {
+          "desc": "7 pts per Village cluster containing a 1x4 or 4x1 rectangle.",
+          "solo": 14
+        },
+        {
+          "desc": "Choose a Village cluster. 1 pt per row and per column that contains at least one square from <b>that cluster.</b>",
+          "solo": 16
+        },
+        {
+          "desc": "Choose a Village cluster. 1 pt per empty square touching <b>that cluster.</b>",
+          "solo": 12
+        },
+        {
+          "desc": "6 pts per Village cluster containing a 2x2 square.",
+          "solo": 12
+        }
+      ]
+    },
+    {
+      "name": "Spatial",
+      "cards": [
+        {
+          "desc": "3 pts per row in your largest completely filled square region.",
+          "solo": 24
+        },
+        {
+          "desc": "1 pt per empty square surrounded on all four sides by filled squares or the map edge.",
+          "solo": 20
+        },
+        {
+          "desc": "3 pts per filled diagonal line touching both the left and bottom edges of the map.",
+          "solo": 24
+        },
+        {
+          "desc": "6 pts per completely filled row or column.",
+          "solo": 24
+        },
+        {
+          "desc": "4 pts per cluster of <b>exactly</b> 3 empty squares surrounded by filled squares or the edge of the map.",
+          "solo": 30
+        },
+        {
+          "desc": "4 pts per row containing 5 different terrain types (Mountains, Monsters, and Heroes are each a terrain type).",
+          "solo": 28
+        },
+        {
+          "desc": "7 pts per completely filled row or column that contains a Mountain.",
+          "solo": 28
+        },
+        {
+          "desc": "10 pts per completely filled <b>odd-numbered</b> column.",
+          "solo": 30
+        },
+        {
+          "desc": "For <b>each</b> mountain: 1 pt per adjacent terrain type.",
+          "solo": 18
+        }
+      ]
+    }
+  ],
+  "expansionSpatial": {
+    "affril": {
+      "name": "Affril",
+      "cards": [
+        {
+          "desc": "1 pt per square in the longest complete row on each island.",
+          "solo": 15
+        },
+        {
+          "desc": "5 pts per island with a Mountain surrounded on all sides by filled squares or the map/island edge.",
+          "solo": 10
+        },
+        {
+          "desc": "7 pts per island with at least 1 Forest, 1 Farm, 1 Water, and 1 Village square.",
+          "solo": 5
+        }
+      ]
+    },
+    "undercity": {
+      "name": "Undercity",
+      "cards": [
+        {
+          "desc": "5 pts per Mountain connected to a ruin by a cluster of the same terrain type as the ruin is filled with.",
+          "solo": 20
+        },
+        {
+          "desc": "5 pts per <b>non-Mountain</b> terrain type adjacent to the bottom edge of the map.",
+          "solo": 30
+        },
+        {
+          "desc": "8 pts per completely filled <b>underground</b> row or column.",
+          "solo": 20
+        }
+      ]
+    },
+    "kethra": {
+      "name": "Kethra's Steppe",
+      "cards": [
+        {
+          "desc": "8 pts per lit beacon. <b>Minus</b> 1 pt per empty space in the same row or column as a lit beacon.",
+          "solo": 16
+        },
+        {
+          "desc": "<b>Minus</b> 6 pts per lit beacon. Plus 2 pts per cluster in range of a lit beacon.",
+          "solo": 12
+        },
+        {
+          "desc": "12 pts per lit beacon. <b>Minus</b> 2 pts for each empty square in range of a lit beacon.",
+          "solo": 16
+        }
+      ]
+    }
+  },
+  "exploreSet1": [
+    {
+      "type": "terrain",
+      "title": "Forgotten Forest",
+      "time": 1,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Treetop Village",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Hamlet",
+      "time": 1,
+      "shapes": [
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Marshlands",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Fishing Village",
+      "time": 2,
+      "shapes": [
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Great River",
+      "time": 1,
+      "shapes": [
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Orchard",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Homestead",
+      "time": 2,
+      "shapes": [
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Hinterland Stream",
+      "time": 2,
+      "shapes": [
+        {
+          "water": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Farmland",
+      "time": 1,
+      "shapes": [
+        {
+          "farm": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "farm": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Rift Lands",
+      "time": 0,
+      "shapes": [
+        {
+          "ambiguous": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "terrains": [
+        "forest",
+        "farm",
+        "village",
+        "water",
+        "monster",
+        "hero"
+      ]
+    }
+  ],
+  "exploreSet2": [
+    {
+      "type": "terrain",
+      "title": "Timber Grove",
+      "time": 1,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "ambiguous": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Woodland Crossroads",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "village": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Settlement",
+      "time": 1,
+      "shapes": [
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "village": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Mangrove Swamp",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Coastal Encampment",
+      "time": 2,
+      "shapes": [
+        {
+          "village": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Lagoon",
+      "time": 1,
+      "shapes": [
+        {
+          "water": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "water": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Wildwood Garden",
+      "time": 2,
+      "shapes": [
+        {
+          "forest": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Frontier Dwelling",
+      "time": 2,
+      "shapes": [
+        {
+          "village": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Hillside Terrace",
+      "time": 2,
+      "shapes": [
+        {
+          "water": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "farm": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Pasture",
+      "time": 1,
+      "shapes": [
+        {
+          "farm": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "ambiguous": [
+            [
+              1,
+              2
+            ]
+          ],
+          "badge": "coin"
+        },
+        {
+          "farm": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Kethra's Gates",
+      "time": 0,
+      "shapes": [
+        {
+          "ambiguous": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "terrains": [
+        "forest",
+        "farm",
+        "village",
+        "water",
+        "monster",
+        "hero"
+      ]
+    }
+  ],
+  "ruinsCards": [
+    {
+      "type": "ruins",
+      "title": "Outpost Ruins"
+    },
+    {
+      "type": "ruins",
+      "title": "Temple Ruins"
+    }
+  ],
+  "nebblisCards": [
+    {
+      "type": "terrain",
+      "title": "Lava Flow",
+      "time": 0,
+      "shapes": [
+        {
+          "lava": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Seismic Tremors",
+      "time": 0,
+      "shapes": [
+        {
+          "lava": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "terrain",
+      "title": "Rain of Fire",
+      "time": 1,
+      "shapes": [
+        {
+          "lava": [
+            [
+              1,
+              1
+            ]
+          ],
+          "badge": "2x"
+        },
+        {
+          "lava": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "badge": "coin"
+        }
+      ],
+      "text": "Left choice is 2x single squares."
+    }
+  ],
+  "stonespineCards": [
+    {
+      "type": "terrain",
+      "title": "Stonespine Mountains",
+      "time": 0,
+      "shapes": [
+        {
+          "mountain": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "text": "When surrounded, gain a coin <i>(just like printed mountains)</i>."
+    }
+  ],
+  "monsterPoolBase": [
+    {
+      "type": "monster",
+      "title": "Flayer Incursion",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "corner": "top-right",
+      "dir": "counterclockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Ogre Charge",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        }
+      ],
+      "corner": "bottom-left",
+      "dir": "counterclockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Ratman Strike",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ],
+      "corner": "bottom-right",
+      "dir": "clockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Goblin Attack",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "corner": "bottom-right",
+      "dir": "counterclockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Kobold Onslaught",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "corner": "bottom-left",
+      "dir": "clockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Gnoll Raid",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "corner": "top-left",
+      "dir": "counterclockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Insectoid Invasion",
+      "shapes": [
+        {
+          "monster": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "corner": "top-left",
+      "dir": "clockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Bugbear Assault",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "ambiguous": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "corner": "top-right",
+      "dir": "clockwise"
+    },
+    {
+      "type": "monster",
+      "title": "Gorgon Gaze",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "bottom-right",
+      "dir": "clockwise",
+      "text": "Immediately destroy an adjacent non-Mountain square."
+    },
+    {
+      "type": "monster",
+      "title": "Frost Giant Advance",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "top-right",
+      "dir": "counterclockwise",
+      "text": "<b>Label this monster.</b> After surrounding/destroying this monster, fill a scouted square <b>or</b> fill a ruins square with any non-Mountain terrain."
+    },
+    {
+      "type": "monster",
+      "title": "Zombie Plague",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "top-left",
+      "dir": "counterclockwise",
+      "text": "<b>Label this monster.</b> After scoring each season, draw a Zombie in each empty square next to a Zombie."
+    },
+    {
+      "type": "monster",
+      "title": "Giant Troll Ravage",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "top-right",
+      "dir": "clockwise",
+      "text": "<b>Label this monster.</b> After scoring each season, destroy an adjacent empty square."
+    },
+    {
+      "type": "monster",
+      "title": "Dragon Inferno",
+      "shapes": [
+        {
+          "monster": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "bottom-left",
+      "dir": "counterclockwise",
+      "text": "<b>Label this monster.</b> After surrounding/destroying this monster, gain 3 coins."
+    },
+    {
+      "type": "monster",
+      "title": "Dire Wolf Prowl",
+      "shapes": [
+        {
+          "monster": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "bottom-left",
+      "dir": "clockwise",
+      "text": "Immediately destroy an <b>empty</b> scouted or ruins square."
+    },
+    {
+      "type": "monster",
+      "title": "Slime",
+      "shapes": [
+        {
+          "monster": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "badge": "alert"
+        }
+      ],
+      "corner": "bottom-left",
+      "dir": "clockwise",
+      "text": "<b>Label this monster.</b> After surrounding/destroying this monster, draw two 1x1 monsters in empty squares on your map."
+    }
+  ],
+  "heroPoolBase": [
+    {
+      "type": "hero",
+      "title": "Freyla the True",
+      "shapes": [
+        {
+          "hero": [
+            [
+              1,
+              1
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Dobrik of Lorkheim",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Wren the Lioness",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              1
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "ambiguous": [
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Dal of Jolev",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Yuvi Twohearts",
+      "shapes": [
+        {
+          "hero": [
+            [
+              1,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "ambiguous": [
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Immortal Knight",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Plex the Tyrant",
+      "shapes": [
+        {
+          "hero": [
+            [
+              3,
+              3
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "ambiguous": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Hazan the Mighty",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "Chieftain Dreni",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              1
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "ambiguous": [
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "text": "This hero can be drawn in a scouted square."
+    },
+    {
+      "type": "hero",
+      "title": "Hortgully",
+      "shapes": [
+        {
+          "hero": [
+            [
+              2,
+              2
+            ]
+          ],
+          "attacked": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "ambiguous": [
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "text": "If drawn next to a mountain, gain a coin."
+    }
+  ],
+  "skillsPool": [
+    {
+      "cost": 1,
+      "desc": "<b>Subvert</b>: Draw a single square of any non-Mountain terrain instead of the available shapes.",
+      "shape": {
+        "ambiguous": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Sense Evil</b>: Draw this hero adjacent to the drawn shape.",
+      "shape": {
+        "hero": [
+          [
+            2,
+            2
+          ]
+        ],
+        "attacked": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Intimidate</b>: Destroy a non-Mountain square on your map sheet."
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Sleight of Hand</b>: Draw a 3x1 shape instead of one of the available shapes.",
+      "shape": {
+        "ambiguous": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Manipulate</b>: Break your chosen non-Monster shape into two separate shapes."
+    },
+    {
+      "cost": 0,
+      "desc": "<b>Summon</b>: If the card was a Monster, draw the Monster with +1/-1 square (min. 1). "
+    },
+    {
+      "cost": 3,
+      "desc": "<b>Haggle</b>: Draw both options from the explore card."
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Disguise</b>: Also draw a single square filled with both Water <b>and</b> Forest terrain.",
+      "shape": {
+        "ambiguous": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Cure Wounds</b>: Draw an additional 2x1 shape (of an available terrain) adjacent to a Monster."
+    },
+    {
+      "cost": 2,
+      "desc": "<b>Acrobatics</b>: If the card was a Monster, the shape drawn <b>on</b> your map is a 2x1 instead.",
+      "shape": {
+        "monster": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 0,
+      "desc": "<b>Move Silently</b>: Draw the shape overhanging the edge of the map. (Don't draw the overhanging part.)"
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Diplomacy</b>: Also draw a single square filled with both Farm <b>and</b> Village terrain.",
+      "shape": {
+        "ambiguous": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "cost": 0,
+      "desc": "<b>Search</b>: Draw the shape with +1 square."
+    },
+    {
+      "cost": 0,
+      "desc": "<b>Knowledge</b>: Draw the chosen shape with Village terrain instead."
+    },
+    {
+      "cost": 3,
+      "desc": "<b>Concentrate</b>: Draw the chosen <b>non-Monster</b> shape a second time with the same terrain."
+    },
+    {
+      "cost": 1,
+      "desc": "<b>Negotiate</b>: Draw a 2x2 shape instead of one of the available shapes.",
+      "shape": {
+        "ambiguous": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}
