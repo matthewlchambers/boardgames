@@ -80,7 +80,7 @@
     text-transform: none;
     white-space: nowrap;
     font-feature-settings: 'liga';
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings: 'FILL' 1, 'GRAD' 0, 'opsz' 24;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -265,16 +265,6 @@
     line-height: 1.2;
   }
 
-  .card-title-terrains {
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    color: var(--ink);
-    opacity: 0.6;
-    font-style: italic;
-    line-height: 1.2;
-    text-transform: capitalize;
-  }
-
   .time-badge {
     font-family: var(--font-body);
     font-size: 1rem;
@@ -301,6 +291,12 @@
     align-items: center;
     gap: 3px;
     flex-shrink: 0;
+  }
+
+  .monster-pass-icon {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--monster);
   }
 
   /* Shapes area */
@@ -549,6 +545,13 @@
     font-size: 0.88rem;
     color: var(--ink);
     line-height: 1.35;
+  }
+
+  .edict-point-icon {
+    color: var(--border);
+    font-size: 1.4em;
+    margin: -0.08em;
+    vertical-align: -0.22em;
   }
 
   .inline-terrain-icon {
@@ -1317,8 +1320,6 @@
     .card-header { padding-bottom: 10px; }
     .card-type { font-size: 1rem; }
     .card-title-name { font-size: 1.2rem; line-height: 1.1; }
-    .card-title-terrains { font-size: 1rem; line-height: 1.1; }
-
     .time-badge {
       width: 36px;
       height: 36px;

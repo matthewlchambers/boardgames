@@ -338,7 +338,7 @@ function renderEdicts() {
             ${soloTag}
           </div>
           <div class="edict-body">
-            <div class="edict-desc">${renderTerrainNamesAsIcons(e.desc)}</div>
+            <div class="edict-desc">${renderEdictDescription(e.desc)}</div>
           </div>
           <div class="edict-season-icons" role="img" aria-label="Always active">
             <span class="season-icon" aria-hidden="true">all_inclusive</span>
@@ -361,7 +361,7 @@ function renderEdicts() {
           ${soloTag}
         </div>
         <div class="edict-body">
-          <div class="edict-desc">${renderTerrainNamesAsIcons(e.desc)}</div>
+          <div class="edict-desc">${renderEdictDescription(e.desc)}</div>
         </div>
         <div class="edict-season-icons" role="img" aria-label="${seasonNames}">${seasonIcons}</div>
       </div>`;
@@ -617,6 +617,13 @@ function renderTerrainNamesAsIcons(description) {
   );
 }
 
+function renderEdictDescription(description) {
+  return renderTerrainNamesAsIcons(description).replace(
+    /\bpts?\b/gi,
+    pointLabel => `<span class="season-icon edict-point-icon" role="img" aria-label="${pointLabel.toLowerCase() === 'pt' ? 'point' : 'points'}">star</span>`,
+  );
+}
+
 function renderTerrainIcons(terrains, size = 22) {
   if (terrains.length === 0) return '';
   const icons = terrains.map(t => renderSingleTerrainIcon(t, size)).join('');
@@ -771,20 +778,18 @@ function renderCard(cardData) {
       <div class="ability-text" style="border-top:none;padding-top:0;">Next shape must overlap a ruins space</div>`;
   } else if (cardData.type === 'monster') {
     const baseName = cardData.title ? cardData.title : 'Ambush';
-    let dirSuffix = '';
-    if (!settings.solo && cardData.dir) {
-      dirSuffix = cardData.dir === 'clockwise' ? ' · Pass right →' : ' · ← Pass left';
-    }
     const monsterIcon = renderSingleTerrainIcon('monster', 22);
     const placementIcon = settings.solo && cardData.corner
       ? renderPlacementDiagram(cardData.corner, cardData.dir, 24)
       : '';
-    const icon = `<span class="terrain-icon-group">${monsterIcon}${placementIcon}</span>`;
+    const passDirectionIcon = !settings.solo && cardData.dir
+      ? `<span class="season-icon monster-pass-icon" role="img" aria-label="Pass ${cardData.dir === 'clockwise' ? 'right' : 'left'}">${cardData.dir === 'clockwise' ? 'rotate_right' : 'rotate_left'}</span>`
+      : '';
+    const icon = `<span class="terrain-icon-group">${monsterIcon}${placementIcon}${passDirectionIcon}</span>`;
     const titleBlock = `<div class="card-title-block">
            ${icon}
            <div class="card-title-text">
              <span class="card-title-name">${baseName}</span>
-             <span class="card-title-terrains">Monster${dirSuffix}</span>
            </div>
          </div>`;
     html = `
@@ -793,14 +798,13 @@ function renderCard(cardData) {
   } else if (cardData.type === 'hero') {
     const heroShape = Object.assign({}, cardData.shapes[0] || {});
     if (!heroShape.attacked && cardData.attacked) heroShape.attacked = cardData.attacked;
-    const baseName = cardData.title ? cardData.title : 'Hero';
     const icon = renderTerrainIcons(['hero'], 22);
+    const titleText = cardData.title
+      ? `<div class="card-title-text"><span class="card-title-name">${cardData.title}</span></div>`
+      : '';
     const titleBlock = `<div class="card-title-block">
            ${icon}
-           <div class="card-title-text">
-             <span class="card-title-name">${baseName}</span>
-             <span class="card-title-terrains">Hero</span>
-           </div>
+           ${titleText}
          </div>`;
     html = `
       <div class="card-header">${titleBlock}</div>
@@ -834,22 +838,15 @@ function renderCard(cardData) {
     }
 
     const icon = renderTerrainIcons(terrains, 22);
-    const terrainSubtitle = terrains.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(' · ');
 
     const titleBlock = cardData.title
       ? `<div class="card-title-block">
            ${icon}
            <div class="card-title-text">
              <span class="card-title-name">${cardData.title}</span>
-             <span class="card-title-terrains">${terrainSubtitle}</span>
            </div>
          </div>`
-      : `<div class="card-title-block">
-           ${icon}
-           <div class="card-title-text">
-             <span class="card-title-terrains">${terrainSubtitle}</span>
-           </div>
-         </div>`;
+      : `<div class="card-title-block">${icon}</div>`;
 
     html = `
       <div class="card-header">
