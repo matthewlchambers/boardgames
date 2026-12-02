@@ -418,6 +418,11 @@
     height: 16px;
   }
 
+  .badge.card-alert {
+    top: 4px;
+    right: 4px;
+  }
+
   .solo-score {
     font-family: var(--font-body);
     font-size: 0.8rem;

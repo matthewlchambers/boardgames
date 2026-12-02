@@ -47,6 +47,8 @@ let deck          = [];
 let seasonIndex   = 0;
 let timeThisSeason = 0;
 let seasonLog     = []; // refs (cardToRef) of cards drawn so far this season, in draw order
+let ruinsAlertPending = false;
+let lastCardHasRuinsAlert = false;
 let monsterPool   = [];
 let heroPool      = [];
 let edicts        = [];
@@ -70,6 +72,11 @@ function openSettings() {
 }
 
 function closeSettings() {
+  applySettingsToUI(settings);
+  settingsPending = false;
+  const btn = document.getElementById('resetBtn');
+  btn.textContent = 'Reset';
+  btn.classList.remove('pending');
   document.getElementById('settingsOverlay').classList.remove('visible');
 }
 
@@ -203,6 +210,9 @@ function selectHornhelmMarket() {
 // ── Reset ──────────────────────────────────────────────────────────────────
 function reset() {
   readSettings();
+  ruinsAlertPending = false;
+  lastCardHasRuinsAlert = false;
+  lastDrawnCard = null;
   settingsPending = false;
   const btn = document.getElementById('resetBtn');
   btn.textContent = 'Reset';
@@ -254,6 +264,8 @@ function nextSeason() {
   const undrawnMonsters = deck.filter(c => c.type === 'monster');
   const undrawnHeroes   = deck.filter(c => c.type === 'hero');
 
+  lastDrawnCard = null;
+  lastCardHasRuinsAlert = false;
   timeThisSeason = 0;
   seasonLog      = [];
 
@@ -765,7 +777,7 @@ function showSeasonLogModal() {
 }
 
 // ── Card rendering ─────────────────────────────────────────────────────────
-function renderCard(cardData) {
+function renderCard(cardData, showRuinsAlert = false) {
   let html = '';
 
   if (cardData.type === 'ruins') {
@@ -857,6 +869,9 @@ function renderCard(cardData) {
   }
 
   if (cardData.text) html += `\n      <div class="ability-text">${cardData.text}</div>`;
+  if (showRuinsAlert) {
+    html += '<div class="badge badge-alert card-alert" aria-label="Next shape must overlap a ruins space" title="Next shape must overlap a ruins space">!</div>';
+  }
   return html;
 }
 
@@ -886,6 +901,8 @@ function saveState() {
     settings,
     seasonIndex,
     timeThisSeason,
+    ruinsAlertPending,
+    lastCardHasRuinsAlert,
     seasonLogRefs: seasonLog,
     deckRefs,
     monsterRefs,
@@ -934,6 +951,9 @@ function resumeGame() {
 
   settings = { ...state.settings };
   applySettingsToUI(settings);
+  lastDrawnCard = state.lastCard ? refToCard(state.lastCard) : null;
+  lastCardHasRuinsAlert = state.lastCardHasRuinsAlert || false;
+  ruinsAlertPending = state.ruinsAlertPending ?? (lastDrawnCard?.type === 'ruins');
 
   seasonIndex    = state.seasonIndex;
   timeThisSeason = state.timeThisSeason;
@@ -952,12 +972,9 @@ function resumeGame() {
   showTab('explore');
   updateTabVisibility();
 
-  if (state.lastCard) {
-    lastDrawnCard = refToCard(state.lastCard);
-    if (lastDrawnCard) {
-      document.getElementById('card').innerHTML =
-        `<div class="card-face card-front">${renderCard(lastDrawnCard)}</div>`;
-    } else { resetCard(); }
+  if (lastDrawnCard) {
+    document.getElementById('card').innerHTML =
+      `<div class="card-face card-front">${renderCard(lastDrawnCard, lastCardHasRuinsAlert)}</div>`;
   } else { resetCard(); }
 
   settingsPending = false;
@@ -971,6 +988,8 @@ let lastDrawnCard = null;
 function deal() {
   if (deck.length === 0) return;
   const cardData = deck.pop();
+  lastCardHasRuinsAlert = ruinsAlertPending;
+  ruinsAlertPending = cardData.type === 'ruins';
   lastDrawnCard = cardData;
   if (cardData.type === 'terrain') {
     timeThisSeason += cardData.time || 0;
@@ -979,7 +998,7 @@ function deal() {
   if (ref) seasonLog.push(ref);
   updateStatus();
   const cardEl = document.getElementById('card');
-  cardEl.innerHTML = `<div class="card-face card-front">${renderCard(cardData)}</div>`;
+  cardEl.innerHTML = `<div class="card-face card-front">${renderCard(cardData, lastCardHasRuinsAlert)}</div>`;
   cardEl.classList.remove('jiggle');
   void cardEl.offsetWidth;
   cardEl.classList.add('jiggle');
@@ -1041,16 +1060,16 @@ function initializeCartographers() {
     deck           = state.deckRefs.map(refToCard).filter(Boolean);
     hornhelmPool   = state.hornhelmPool || [];
     currentMarket  = state.currentMarket || null;
+    lastCardHasRuinsAlert = state.lastCardHasRuinsAlert || false;
+    const lastCard = state.lastCard ? refToCard(state.lastCard) : null;
+    ruinsAlertPending = state.ruinsAlertPending ?? (lastCard?.type === 'ruins');
     updateStatus();
     renderEdicts();
     renderSkills();
     updateTabVisibility();
-    if (state.lastCard) {
-      const card = refToCard(state.lastCard);
-      if (card) {
-        document.getElementById('card').innerHTML =
-          `<div class="card-face card-front">${renderCard(card)}</div>`;
-      }
+    if (lastCard) {
+      document.getElementById('card').innerHTML =
+        `<div class="card-face card-front">${renderCard(lastCard, lastCardHasRuinsAlert)}</div>`;
     }
   } else {
     reset();
