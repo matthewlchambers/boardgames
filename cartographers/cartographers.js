@@ -338,7 +338,7 @@ function renderEdicts() {
             ${soloTag}
           </div>
           <div class="edict-body">
-            <div class="edict-desc">${e.desc}</div>
+            <div class="edict-desc">${renderTerrainNamesAsIcons(e.desc)}</div>
           </div>
           <div class="edict-season-icons" role="img" aria-label="Always active">
             <span class="season-icon" aria-hidden="true">all_inclusive</span>
@@ -361,7 +361,7 @@ function renderEdicts() {
           ${soloTag}
         </div>
         <div class="edict-body">
-          <div class="edict-desc">${e.desc}</div>
+          <div class="edict-desc">${renderTerrainNamesAsIcons(e.desc)}</div>
         </div>
         <div class="edict-season-icons" role="img" aria-label="${seasonNames}">${seasonIcons}</div>
       </div>`;
@@ -418,7 +418,7 @@ function renderSkills() {
     <div class="skill-card">
       <div class="skill-cost-badge">${s.cost}</div>
       <div class="skill-body">
-        <div class="skill-desc">${s.desc}</div>
+        <div class="skill-desc">${renderTerrainNamesAsIcons(s.desc)}</div>
         ${shapeHtml}
       </div>
     </div>`;
@@ -588,6 +588,33 @@ function renderSingleTerrainIcon(terrain, size) {
       <polyline points="${w*0.29},${h*0.86} ${w*0.63},${h*0.19} ${w*0.90},${h*0.86}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;flex-shrink:0;">${shape}</svg>`;
+}
+
+const TERRAIN_NAME_TYPES = {
+  forest: 'forest',
+  forests: 'forest',
+  farm: 'farm',
+  farms: 'farm',
+  village: 'village',
+  villages: 'village',
+  water: 'water',
+  waters: 'water',
+  monster: 'monster',
+  monsters: 'monster',
+  hero: 'hero',
+  heroes: 'hero',
+  mountain: 'mountain',
+  mountains: 'mountain',
+};
+
+function renderTerrainNamesAsIcons(description) {
+  return description.replace(
+    /\b(forests?|farms?|villages?|waters?|monsters?|heroes?|mountains?)\b/gi,
+    terrainName => {
+      const terrain = TERRAIN_NAME_TYPES[terrainName.toLowerCase()];
+      return `<span class="inline-terrain-icon" role="img" aria-label="${terrainName}">${renderSingleTerrainIcon(terrain, 16)}</span>`;
+    },
+  );
 }
 
 function renderTerrainIcons(terrains, size = 22) {

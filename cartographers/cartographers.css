@@ -550,6 +550,16 @@
     line-height: 1.35;
   }
 
+  .inline-terrain-icon {
+    display: inline-flex;
+    vertical-align: -0.3em;
+  }
+
+  .inline-terrain-icon svg {
+    width: 1.4em;
+    height: 1.4em;
+  }
+
   .edict-season-icons {
     display: flex;
     flex-direction: column;
