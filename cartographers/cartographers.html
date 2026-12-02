@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cartographers</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@1&icon_names=eco,brightness_7,wheat,snowflake,all_inclusive&display=block" rel="stylesheet">
 <link rel="stylesheet" href="./cartographers.css">
 </head>
 <body>
@@ -12,8 +13,11 @@
 <div class="header-bar">
   <h1>Cartographers</h1>
   <div class="status-row">
-    <div class="season-status" id="seasonStatus">✦ Spring ✦</div>
-    <div class="time-status" id="timeStatus" onclick="showSeasonLogModal()">⏳ Time: 0</div>
+    <div class="season-status" id="seasonStatus">
+      <span class="season-icon" aria-hidden="true">eco</span>
+      <span class="season-name">Spring</span>
+    </div>
+    <div class="time-status" id="timeStatus" onclick="showSeasonLogModal()">⏳ 0</div>
   </div>
 </div>
 
@@ -61,7 +65,7 @@
     <button class="btn-reset" id="resetBtn" onclick="resetAndClear()">Reset</button>
     <button class="btn-gear" onclick="openSettings()" title="Settings">⚙</button>
   </div>
-  <div class="landscape-hint">▶ = Draw &nbsp;|&nbsp; Hold ▶ = Next Season &nbsp;|&nbsp; Use cursor for everything else</div>
+  <div class="landscape-hint">▶ = Draw &nbsp;|&nbsp; Hold ▶ = Next Season</div>
 </div>
 
 <div class="modal-overlay" id="modalOverlay">
@@ -75,8 +79,6 @@
       Settings
       <button class="settings-close" onclick="closeSettings()">✕</button>
     </div>
-
-    <p class="settings-notice">Changes take effect on next Reset.</p>
 
     <div class="settings-section">
       <div class="settings-section-title">General Options</div>

@@ -15,21 +15,25 @@
   "seasons": [
     {
       "name": "Spring",
+      "icon": "eco",
       "color": "#7ecc96",
       "limit": 8
     },
     {
       "name": "Summer",
+      "icon": "brightness_7",
       "color": "#a247c9",
       "limit": 7
     },
     {
       "name": "Fall",
+      "icon": "wheat",
       "color": "#c45e1a",
       "limit": 7
     },
     {
       "name": "Winter",
+      "icon": "snowflake",
       "color": "#b8d4e8",
       "limit": 6
     }

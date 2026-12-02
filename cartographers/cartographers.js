@@ -293,9 +293,11 @@ function resetCard() {
 // ── Status update ──────────────────────────────────────────────────────────
 function updateStatus() {
   const season = SEASONS[seasonIndex];
-  document.getElementById('seasonStatus').textContent  = `✦ ${season.name} ✦`;
-  document.getElementById('seasonStatus').style.color  = season.color;
-  document.getElementById('timeStatus').textContent    = `⏳ Time: ${timeThisSeason} / ${season.limit}`;
+  const seasonStatus = document.getElementById('seasonStatus');
+  seasonStatus.querySelector('.season-icon').textContent = season.icon;
+  seasonStatus.querySelector('.season-name').textContent = season.name;
+  seasonStatus.style.color = season.color;
+  document.getElementById('timeStatus').textContent    = `⏳ ${timeThisSeason} / ${season.limit}`;
   const disabled = deck.length === 0 || timeThisSeason >= season.limit;
   document.getElementById('cardArea').classList.toggle('draw-disabled', disabled);
 }
@@ -329,36 +331,39 @@ function renderEdicts() {
 
     if (e.alwaysActive) {
       const badge = `<div class="edict-column-badge" style="background:#6b7280">★</div>`;
-      const seasonTag = `<span class="season-tag" style="background:#6b7280">Always Active</span>`;
       return `
         <div class="edict-card">
-          ${badge}
+          <div class="edict-markers">
+            ${badge}
+            ${soloTag}
+          </div>
           <div class="edict-body">
             <div class="edict-desc">${e.desc}</div>
-            <div class="edict-season-tags">
-              <div class="edict-season-pills">${seasonTag}</div>
-              ${soloTag}
-            </div>
+          </div>
+          <div class="edict-season-icons" role="img" aria-label="Always active">
+            <span class="season-icon" aria-hidden="true">all_inclusive</span>
           </div>
         </div>`;
     }
 
     const col = e.col;
     const active = COL_SEASONS[col].includes(seasonIndex);
-    const seasonTags = COL_SEASONS[col].map(si =>
-      `<span class="season-tag" style="background:transparent; border:2px solid ${SEASONS[si].color}; color:var(--ink)">${SEASONS[si].name}</span>`
+    const seasons = COL_SEASONS[col].map(si => SEASONS[si]);
+    const seasonIcons = seasons.map(season =>
+      `<span class="season-icon" aria-hidden="true">${season.icon}</span>`
     ).join('');
+    const seasonNames = seasons.map(season => season.name).join(' and ');
     const badgeStyle = getEdictBadgeStyle(e.group);
     return `
       <div class="edict-card ${active ? '' : 'inactive'}">
-        <div class="edict-column-badge" style="background:${badgeStyle.background}">${COL_LETTERS[col]}</div>
+        <div class="edict-markers">
+          <div class="edict-column-badge" style="background:${badgeStyle.background}">${COL_LETTERS[col]}</div>
+          ${soloTag}
+        </div>
         <div class="edict-body">
           <div class="edict-desc">${e.desc}</div>
-          <div class="edict-season-tags">
-            <div class="edict-season-pills">${seasonTags}</div>
-            ${soloTag}
-          </div>
         </div>
+        <div class="edict-season-icons" role="img" aria-label="${seasonNames}">${seasonIcons}</div>
       </div>`;
   }).join('');
 }
