@@ -416,7 +416,7 @@ function renderSkills() {
       : '';
     return `
     <div class="skill-card">
-      <div class="skill-cost-badge">${s.cost}</div>
+      <div class="skill-cost-badge"><span class="skill-cost-value">${s.cost}</span></div>
       <div class="skill-body">
         <div class="skill-desc">${renderTerrainNamesAsIcons(s.desc)}</div>
         ${shapeHtml}
@@ -854,7 +854,7 @@ function renderCard(cardData) {
     html = `
       <div class="card-header">
         ${titleBlock}
-        <div class="time-badge">${cardData.time}</div>
+        <div class="time-badge"><span class="time-badge-value">${cardData.time}</span></div>
       </div>
       <div class="shapes-row">${shapesHtml}</div>`;
   }
