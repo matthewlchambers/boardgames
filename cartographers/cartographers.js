@@ -330,7 +330,7 @@ function renderEdicts() {
       : '';
 
     if (e.alwaysActive) {
-      const badge = `<div class="edict-column-badge" style="background:#6b7280">★</div>`;
+      const badge = `<div class="edict-column-badge" style="background:#6b7280"><span class="season-icon edict-column-icon" aria-hidden="true">all_inclusive</span></div>`;
       return `
         <div class="edict-card">
           <div class="edict-markers">
@@ -357,7 +357,7 @@ function renderEdicts() {
     return `
       <div class="edict-card ${active ? '' : 'inactive'}">
         <div class="edict-markers">
-          <div class="edict-column-badge" style="background:${badgeStyle.background}">${COL_LETTERS[col]}</div>
+          <div class="edict-column-badge" style="background:${badgeStyle.background}"><span class="edict-column-letter">${COL_LETTERS[col]}</span></div>
           ${soloTag}
         </div>
         <div class="edict-body">
