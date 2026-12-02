@@ -297,7 +297,7 @@ function updateStatus() {
   seasonStatus.querySelector('.season-icon').textContent = season.icon;
   seasonStatus.querySelector('.season-name').textContent = season.name;
   seasonStatus.style.color = season.color;
-  document.getElementById('timeStatus').textContent    = `⏳ ${timeThisSeason} / ${season.limit}`;
+  document.getElementById('timeStatus').querySelector('.time-value').textContent = `${timeThisSeason} / ${season.limit}`;
   const disabled = deck.length === 0 || timeThisSeason >= season.limit;
   document.getElementById('cardArea').classList.toggle('draw-disabled', disabled);
 }

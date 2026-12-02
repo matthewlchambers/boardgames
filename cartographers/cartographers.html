@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cartographers</title>
 <link href="https://fonts.googleapis.com/css2?family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@1,100..700&icon_names=eco,brightness_7,wheat,snowflake,all_inclusive,rotate_right,rotate_left,star&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@1,100..700&icon_names=eco,brightness_7,wheat,snowflake,all_inclusive,rotate_right,rotate_left,star,settings,hourglass_top&display=block" rel="stylesheet">
 <link rel="stylesheet" href="./cartographers.css">
 </head>
 <body>
@@ -17,7 +17,10 @@
       <span class="season-icon" aria-hidden="true">eco</span>
       <span class="season-name">Spring</span>
     </div>
-    <div class="time-status" id="timeStatus" onclick="showSeasonLogModal()">⏳ 0</div>
+    <div class="time-status" id="timeStatus" onclick="showSeasonLogModal()">
+      <span class="season-icon time-icon" aria-hidden="true">hourglass_top</span>
+      <span class="time-value">0</span>
+    </div>
   </div>
 </div>
 
@@ -31,14 +34,6 @@
   <div class="skills-area" id="skillsArea"></div>
 
   <div class="explore-panel" id="explorePanel">
-    <div class="resume-banner" id="resumeBanner" style="display:none">
-      <span class="resume-text">Game in progress — resume?</span>
-      <div class="resume-btns">
-        <button class="btn-resume-yes" onclick="resumeGame()">Resume</button>
-        <button class="btn-resume-no" onclick="resetAndClear()">New Game</button>
-      </div>
-    </div>
-
     <div class="resume-banner" id="earlySeasonBanner" style="display:none">
       <span class="resume-text" id="earlySeasonText">Season not finished — advance anyway?</span>
       <div class="resume-btns">
@@ -54,6 +49,14 @@
         </div>
       </div>
     </div>
+
+    <div class="resume-banner" id="resumeBanner" style="display:none">
+      <span class="resume-text">Game in progress — resume?</span>
+      <div class="resume-btns">
+        <button class="btn-resume-yes" onclick="resumeGame()">Resume</button>
+        <button class="btn-resume-no" onclick="resetAndClear()">New Game</button>
+      </div>
+    </div>
   </div>
 
   <div class="edict-area" id="edictArea"></div>
@@ -63,7 +66,7 @@
   <div class="controls header-controls" id="controlsDiv">
     <button class="btn-season" onclick="nextSeasonAndSave()">Next Season</button>
     <button class="btn-reset" id="resetBtn" onclick="resetAndClear()">Reset</button>
-    <button class="btn-gear" onclick="openSettings()" title="Settings">⚙</button>
+    <button class="btn-gear" onclick="openSettings()" title="Settings" aria-label="Settings"><span class="season-icon" aria-hidden="true">settings</span></button>
   </div>
   <div class="landscape-hint">▶ = Draw &nbsp;|&nbsp; Hold ▶ = Next Season</div>
 </div>

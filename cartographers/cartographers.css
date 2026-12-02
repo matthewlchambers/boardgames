@@ -74,7 +74,8 @@
     font-family: 'Material Symbols Rounded';
     font-weight: normal;
     font-style: normal;
-    font-size: 1.15em;
+    font-size: 1.5em;
+    vertical-align: -0.28em;
     line-height: 1;
     letter-spacing: normal;
     text-transform: none;
@@ -90,6 +91,11 @@
     letter-spacing: 0.12em;
     color: var(--border);
     opacity: 0.85;
+  }
+
+  .time-icon {
+    font-size: 1.5em;
+    vertical-align: -0.28em;
   }
 
   /* Tabs */
@@ -127,8 +133,12 @@
   }
 
   /* Card */
-  .card-area {
+  .card-area,
+  .resume-banner {
     width: min(280px, 85vw);
+  }
+
+  .card-area {
     height: 220px;
     cursor: pointer;
   }
@@ -597,25 +607,20 @@
     transition: all 0.2s;
   }
 
-  .btn-season {
-    background: transparent;
-    color: var(--border);
-  }
-
-  .btn-season:hover {
-    background: rgba(139,105,20,0.1);
-    transform: translateY(-1px);
-  }
-
-  .btn-reset {
+  .btn-season,
+  .btn-reset,
+  .btn-gear {
     background: transparent;
     color: var(--border);
     border-color: var(--border);
     opacity: 0.75;
     position: relative;
+    line-height: 1.2;
   }
 
-  .btn-reset:hover {
+  .btn-season:hover,
+  .btn-reset:hover,
+  .btn-gear:hover {
     background: rgba(139,105,20,0.1);
     opacity: 1;
     transform: translateY(-1px);
@@ -633,20 +638,10 @@
     50%       { box-shadow: 0 0 0 4px rgba(192,57,43,0.25); }
   }
 
-  /* Gear button */
-  .btn-gear {
-    background: transparent;
-    color: var(--border);
-    border-color: transparent;
-    padding: 10px 12px;
-    font-size: 1rem;
-    opacity: 0.7;
-  }
-
-  .btn-gear:hover {
-    opacity: 1;
-    border-color: var(--border);
-    background: rgba(139,105,20,0.1);
+  .btn-gear .season-icon {
+    display: inline-block;
+    font-size: 1em;
+    transform: scale(1.6) ;
   }
 
   /* Resume banner */
@@ -659,7 +654,6 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    width: min(280px, 85vw);
     box-shadow: 0 4px 16px var(--shadow);
   }
 
@@ -1200,8 +1194,12 @@
       gap: 7px;
     }
 
-    .card-area {
+    .card-area,
+    .resume-banner {
       width: clamp(180px, 32vw, 320px);
+    }
+
+    .card-area {
       height: clamp(144px, 44vh, 256px);
       flex-shrink: 0;
     }
@@ -1306,8 +1304,12 @@
       gap: 14px;
     }
 
-    .card-area {
+    .card-area,
+    .resume-banner {
       width: 420px;
+    }
+
+    .card-area {
       height: 340px;
     }
 
@@ -1386,7 +1388,6 @@
     .skill-desc { font-size: 1.05rem; line-height: 1.4; }
 
     .resume-banner {
-      width: 420px;
       padding: 14px 22px;
       gap: 12px;
     }
