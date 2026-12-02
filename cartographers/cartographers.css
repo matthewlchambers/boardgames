@@ -1174,11 +1174,12 @@
       width: 100%;
     }
 
-    .skills-area {
+    .skills-area,
+    .edict-area {
       flex: 1;
       width: auto;
-      min-width: min(160px, 22vw);
-      max-width: 240px;
+      min-width: min(180px, 25vw);
+      max-width: 300px;
       display: flex !important;
       overflow-y: auto;
       gap: 6px;
@@ -1202,16 +1203,6 @@
     .card-area {
       height: clamp(144px, 44vh, 256px);
       flex-shrink: 0;
-    }
-
-    .edict-area {
-      flex: 1;
-      width: auto;
-      min-width: min(180px, 25vw);
-      max-width: 300px;
-      display: flex !important;
-      overflow-y: auto;
-      gap: 6px;
     }
 
     .edict-card,
@@ -1293,12 +1284,6 @@
 
     .main-panels { gap: 24px; }
 
-    .skills-area {
-      min-width: min(220px, 20vw);
-      max-width: 340px;
-      gap: 10px;
-    }
-
     .explore-panel {
       flex-basis: 420px;
       gap: 14px;
@@ -1362,6 +1347,7 @@
     .special-body { font-size: 1.1rem; }
     .shape-divider { margin: 0 6px; }
 
+    .skills-area,
     .edict-area {
       min-width: min(260px, 24vw);
       max-width: 380px;
