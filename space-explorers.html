@@ -388,6 +388,16 @@ function scan() {
 
   updateEventPanel();
 }
+
+// Fire TV remote: Play/Pause triggers a scan
+document.addEventListener('keydown', (e) => {
+  const isPlayPause =
+    e.key === 'MediaPlayPause' || e.key === 'MediaPlay' || e.key === 'MediaPause' ||
+    e.keyCode === 179;
+  if (!isPlayPause || e.repeat) return;
+  e.preventDefault();
+  scan();
+});
 </script>
 </body>
 </html>
