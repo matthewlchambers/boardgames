@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Steam-powered Auto-boggler</title>
+<title>Boggle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&icon_names=pause,play_arrow,replay,restart_alt,vpn_key&display=block">
 <style>
 :root{
   --bg:#160e08; --brass:#c9973f; --brass-hi:#f3d58e; --brass-lo:#5e4116;
@@ -53,6 +54,7 @@ body{
 
 /* Sidebar */
 .side{flex:none;width:var(--side);min-width:0;display:flex;flex-direction:column;gap:calc(2.2 * var(--vh));justify-content:center}
+.clock-controls{display:flex;flex-direction:column;gap:calc(2.2 * var(--vh))}
 header{display:flex;align-items:center;gap:calc(1.6 * var(--vh))}
 h1{margin:0;font-family:var(--slab);font-weight:400;font-size:min(calc(4 * var(--vh)),2.4vw);color:var(--brass-hi);line-height:1.05;text-shadow:0 calc(.3 * var(--vh)) 0 #000}
 header p{margin:calc(.4 * var(--vh)) 0 0;font-size:calc(2 * var(--vh));color:var(--brass)}
@@ -65,9 +67,10 @@ header p{margin:calc(.4 * var(--vh)) 0 0;font-size:calc(2 * var(--vh));color:var
 .gauge{height:calc(1.8 * var(--vh));margin-top:calc(1 * var(--vh));border-radius:calc(1 * var(--vh));background:#000;overflow:hidden;box-shadow:inset 0 calc(.2 * var(--vh)) calc(.5 * var(--vh)) #000,0 0 0 calc(.25 * var(--vh)) var(--brass-lo)}
 .gauge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--aether),var(--amber));transition:width .2s linear}
 .btns{display:flex;gap:calc(2 * var(--vh))}
-.btn{font-family:var(--type);font-size:calc(2.8 * var(--vh));letter-spacing:.06em;padding:calc(1.3 * var(--vh)) 1.2vw;border-radius:calc(1.2 * var(--vh));border:calc(.4 * var(--vh)) solid var(--brass-lo);
+.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:calc(5.6 * var(--vh));height:calc(5.6 * var(--vh));padding:0;border-radius:calc(1.2 * var(--vh));border:calc(.4 * var(--vh)) solid var(--brass-lo);
   color:var(--ink);cursor:pointer;background:linear-gradient(#ecc873,#a47a2a);box-shadow:0 calc(.6 * var(--vh)) 0 var(--brass-lo),0 calc(1 * var(--vh)) calc(1.6 * var(--vh)) rgba(0,0,0,.5)}
-.btn.main{flex:1;font-size:calc(3.8 * var(--vh))}
+.btn.main{flex:none}
+.material-symbol{font-family:'Material Symbols Rounded';font-size:calc(3.8 * var(--vh));font-weight:normal;line-height:1;white-space:nowrap;font-feature-settings:'liga'}
 .btn:focus{outline:calc(.6 * var(--vh)) solid var(--aether);outline-offset:calc(.5 * var(--vh));box-shadow:0 calc(.6 * var(--vh)) 0 var(--brass-lo),0 0 calc(3 * var(--vh)) var(--aether)}
 .btn:active{transform:translateY(calc(.4 * var(--vh)))}
 .btn:disabled{opacity:.4;cursor:default}
@@ -106,6 +109,9 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
   :root{--board:min(calc(100vw - 2 * var(--pad)), calc(58 * var(--vh)));padding-top:0}
   body{padding-top:max(env(safe-area-inset-top,0px),calc(7 * var(--vh)))}
   .app{flex-direction:column;justify-content:flex-start}.side{flex:none;width:100%}
+  .clock-controls{flex-direction:row;align-items:center}
+  .clock{flex:1;min-width:0}
+  .btns{flex:none}
 }
 </style>
 </head>
@@ -129,18 +135,11 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
   </main>
 
   <aside class="side">
-    <header>
-      <div><h1>Steam-powered Auto-boggler</h1></div>
-    </header>
-
-    <section class="clock">
-      <div class="digits" id="digits" aria-live="off"></div>
-      <div class="gauge"><i id="bar"></i></div>
-    </section>
-
-    <div class="btns">
-      <button class="btn main" id="play">Play</button>
-      <button class="btn" id="reset">Reset</button>
+    <div class="clock-controls">
+      <section class="clock">
+        <div class="digits" id="digits" aria-live="off"></div>
+        <div class="gauge"><i id="bar"></i></div>
+      </section>
     </div>
 
     <section class="panel">
@@ -158,7 +157,9 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
         <div class="lbl"><span>Game key</span></div>
         <div id="seedRow">
           <input type="text" id="seed" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Seed">
-          <button class="btn small" id="shuffle">New</button>
+          <button class="btn" id="shuffle"><span class="material-symbol" aria-hidden="true">vpn_key</span></button>
+          <button class="btn" id="play" aria-label="Play" title="Play"><span class="material-symbol" aria-hidden="true">play_arrow</span></button>
+          <button class="btn" id="reset" aria-label="Reset game" title="Reset game"><span class="material-symbol" aria-hidden="true">restart_alt</span></button>
         </div>
       </div>
     </section>
@@ -214,7 +215,9 @@ function labels(){
 
 function setState(s){
   state=s; document.body.dataset.state=s;
-  play.textContent={idle:'Play',running:'Pause',paused:'Resume',done:'New game'}[s];
+  const control={idle:['play_arrow','Play'],running:['pause','Pause'],paused:['play_arrow','Resume'],done:['replay','New game']}[s];
+  play.querySelector('.material-symbol').textContent=control[0];
+  play.setAttribute('aria-label',control[1]);play.title=control[1];
   $('plaque').textContent=s==='paused'?'Paused. Letters are hidden.':'Press Play to reveal the board';
   reset.disabled=(s==='idle');
   gridSel.disabled=timeSel.disabled=seedIn.disabled=shuffle.disabled=(s==='running'||s==='paused');
