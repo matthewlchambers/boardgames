@@ -343,8 +343,17 @@
     line-height: 1.2;
   }
 
-  .plan-card.completed .plan-card-header { background: var(--paper-darker); }
-  .plan-card.completed { opacity: 0.45; }
+  .plan-card.completed .plan-card-header {
+    background: var(--paper-darker);
+  }
+  .plan-card.completed .plan-card-id,
+  .plan-card.completed .plan-card-pts {
+    color: var(--ink);
+  }
+  .plan-card.completed .plan-card-header {
+    background: var(--paper-darker);
+  }
+  .plan-card.completed { opacity: 0.7; }
 
   @keyframes slideIn {
     from { opacity: 0; transform: translateX(-6px); }
