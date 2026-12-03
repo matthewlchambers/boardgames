@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REMOTE KEY DEBUG</title>
+<title>KEY EVENT DEBUG</title>
 <style>
   html, body { height: 100%; margin: 0; overflow: hidden; }
   body {
@@ -53,15 +53,6 @@
   }
   #fields { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 18px; }
   #fields span:nth-child(odd) { opacity: 0.6; }
-  #match {
-    margin-top: 10px;
-    padding: 6px 10px;
-    border: 1px solid #ffcc33;
-    border-radius: 8px;
-    color: #ffcc33;
-    font-size: 16px;
-    display: none;
-  }
   #log { font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow: hidden; }
   .up { opacity: 0.45; }
   .click { color: #3aa0ff; }
@@ -87,15 +78,14 @@
 </head>
 <body>
   <header>
-    <b>REMOTE KEY DEBUG</b>
+    <b>KEY EVENT DEBUG</b>
     <div id="env"></div>
   </header>
   <main>
     <section class="panel">
       <div class="label">LAST EVENT</div>
-      <div id="bigkey">Press a remote button</div>
+      <div id="bigkey">Press a key</div>
       <div id="fields"></div>
-      <div id="match"></div>
     </section>
     <section class="panel">
       <div class="label">LOG (newest first) <span id="clear">CLEAR</span></div>
@@ -108,7 +98,6 @@ const MAX_LOG = 40;
 const logEl = document.getElementById('log');
 const bigEl = document.getElementById('bigkey');
 const fieldsEl = document.getElementById('fields');
-const matchEl = document.getElementById('match');
 const lines = [];
 
 function showKey(k) {
@@ -156,8 +145,6 @@ function onKey(e) {
       const b = document.createElement('span'); b.textContent = v;
       fieldsEl.append(a, b);
     });
-    matchEl.style.display = 'block';
-    matchEl.textContent = 'Play/Pause match (scan app): ' + (isPlayPause(e) ? 'YES' : 'no');
   }
   addLine(
     e.type.replace('key', '').padEnd(5) + showKey(e.key) + '  kc=' + e.keyCode + (e.repeat ? ' [rep]' : ''),
