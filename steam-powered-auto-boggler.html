@@ -99,7 +99,6 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
 #seed:disabled{opacity:.75}
 .btn.small{font-size:calc(2.4 * var(--vh));padding:0 1.2vw}
 .hint{margin-top:calc(.8 * var(--vh));font-size:calc(1.9 * var(--vh));color:var(--brass)}
-.pull{height:calc(12 * var(--vh))}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -165,12 +164,11 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
     </section>
   </aside>
 </div>
-<div class="pull" aria-hidden="true"></div>
 
 <script>
 let lastH=0;
 function setVh(){const h=window.innerHeight;if(h&&h!==lastH){lastH=h;document.documentElement.style.setProperty('--vh',(h/100)+'px')}}
-setVh();['resize','orientationchange','scroll'].forEach(ev=>window.addEventListener(ev,setVh,{passive:true}));
+setVh();['resize','orientationchange'].forEach(ev=>window.addEventListener(ev,setVh,{passive:true}));
 const SIZES=[4,5,6], SECS=[180,210,240], TLABEL=['3 min','3½ min','4 min'];
 const W={E:12,T:9,A:9,O:8,I:8,N:7,S:7,R:7,H:5,L:5,D:4,U:4,C:3,M:3,P:3,G:3,F:2,W:2,Y:2,B:2,V:1,K:1,J:1,X:1,Z:1,Qu:1};
 const POOL=Object.entries(W).flatMap(([l,n])=>Array(n).fill(l));
