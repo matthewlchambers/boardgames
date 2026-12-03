@@ -454,7 +454,7 @@ function renderShape(shapeDef) {
   const minC = Math.min(...cols), maxC = Math.max(...cols);
 
   let html = `<div class="grid-wrap">`;
-  html += `<div class="shape-grid" style="grid-template-columns: repeat(${maxC-minC+1}, 18px); grid-template-rows: repeat(${maxR-minR+1}, 18px);">`;
+  html += `<div class="shape-grid" style="grid-template-columns: repeat(${maxC-minC+1}, var(--shape-cell-size)); grid-template-rows: repeat(${maxR-minR+1}, var(--shape-cell-size));">`;
   for (let r = minR; r <= maxR; r++) {
     for (let c = minC; c <= maxC; c++) {
       const terrain = cellMap[`${r},${c}`];
@@ -476,7 +476,9 @@ function renderShape(shapeDef) {
   }
   html += `</div>`;
   if (badge) {
-    const content = badge === 'coin' ? '¢' : (badge === '2x' ? '2x' : (badge === 'alert' ? '!' : badge));
+    const content = badge === 'coin'
+      ? '<span class="badge-icon" aria-hidden="true">money_bag</span>'
+      : (badge === '2x' ? '<span class="badge-icon" aria-hidden="true">speed_2x</span>' : (badge === 'alert' ? '!' : badge));
     html += `<div class="badge badge-${badge}">${content}</div>`;
   }
   html += `</div>`;
@@ -870,7 +872,7 @@ function renderCard(cardData, showRuinsAlert = false) {
 
   if (cardData.text) html += `\n      <div class="ability-text">${cardData.text}</div>`;
   if (showRuinsAlert) {
-    html += '<div class="badge badge-alert card-alert" aria-label="Next shape must overlap a ruins space" title="Next shape must overlap a ruins space">!</div>';
+    html += '<div class="badge badge-alert card-alert" aria-label="Next shape must overlap a ruins space" title="Next shape must overlap a ruins space">account_balance</div>';
   }
   return html;
 }

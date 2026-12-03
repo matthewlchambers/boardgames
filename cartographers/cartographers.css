@@ -312,7 +312,7 @@
   /* Shapes area */
   .shapes-row {
     display: flex;
-    gap: 20px;
+    gap: 30px;
     align-items: center;
     justify-content: center;
     flex: 1;
@@ -338,12 +338,14 @@
 
   .shape-grid {
     display: grid;
-    gap: 2px;
+    --shape-cell-size: 24px;
+    --shape-gap: 3px;
+    gap: var(--shape-gap);
   }
 
   .cell {
-    width: 18px;
-    height: 18px;
+    width: var(--shape-cell-size);
+    height: var(--shape-cell-size);
     border-radius: 3px;
   }
 
@@ -380,7 +382,7 @@
     position: absolute;
     top: -6px;
     right: -10px;
-    font-size: 0.55rem;
+    font-size: 0.85rem;
     font-family: var(--font-body);
     display: flex;
     align-items: center;
@@ -393,10 +395,20 @@
   /* Coin (small circular badge) */
   .badge-coin {
     background: #d4a017;
-    color: #fff;
+    color: var(--ink);
     border-radius: 50%;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .badge-coin .badge-icon {
+    font-family: 'Material Symbols Rounded';
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 1, 'GRAD' 0, 'opsz' 24;
   }
 
   /* 2x (small circular badge) */
@@ -404,9 +416,15 @@
     background: #4a4e55;
     color: #fff;
     border-radius: 50%;
-    width: 16px;
-    height: 16px;
-    font-size: 0.65rem;
+    width: 20px;
+    height: 20px;
+    font-family: 'Material Symbols Rounded';
+    font-size: 18px;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 1, 'GRAD' 0, 'opsz' 24;
   }
 
   /* Alert (small circular badge) */
@@ -414,13 +432,23 @@
     background: #c0392b;
     color: #fff;
     border-radius: 50%;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
   }
 
   .badge.card-alert {
-    top: 4px;
-    right: 4px;
+    background: #4a4e55;
+    top: 6px;
+    right: 38px;
+    width: 24px;
+    height: 24px;
+    font-family: 'Material Symbols Rounded';
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 1, 'GRAD' 0, 'opsz' 24;
   }
 
   .solo-score {
@@ -1321,11 +1349,12 @@
     .shapes-row { gap: 28px; }
     .shape-option { gap: 6px; }
     .shape-label { font-size: 0.8rem; }
-    .shape-grid { gap: 3px; }
+    .shape-grid {
+      --shape-cell-size: 40px;
+      --shape-gap: 4px;
+    }
 
     .cell {
-      width: 30px;
-      height: 30px;
       border-radius: 4px;
     }
 
