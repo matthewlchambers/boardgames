@@ -133,6 +133,32 @@
   }
   .tile:active { transform: scale(.99); }
 
+  .debug-button {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(244, 234, 213, .18);
+    border-radius: 50%;
+    color: var(--parchment);
+    background: rgba(26, 18, 8, .55);
+    font-family: Georgia, serif;
+    font-size: 15px;
+    line-height: 1;
+    text-decoration: none;
+    opacity: .38;
+  }
+  .debug-button:hover,
+  .debug-button:focus-visible {
+    opacity: .85;
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
 </head>
@@ -165,5 +191,6 @@
       <div class="plate"><span class="name">Steam-powered Auto-boggler</span></div>
     </a>
   </nav>
+  <a class="debug-button" href="key-debug.html" aria-label="Open key debug tool" title="Key debug">⚙</a>
 </body>
 </html>
