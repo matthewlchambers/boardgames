@@ -142,15 +142,16 @@ input,select{
   gap:6px;
   align-items:center;
 }
+.topbar-actions .icon{ font-weight:500; }
 .btn-ghost{
   background:transparent;
-  border:1px solid rgba(217,201,168,0.45);
+  /* border:1px solid rgba(217,201,168,0.45); */
   color: var(--panel);
   padding:5px 9px;
   font-size:18px;
   height:36px
 }
-.btn-ghost:hover{ border-color: var(--panel); color:var(--panel); }
+.btn-ghost:hover{ background-color: var(--accent-dim); color:var(--ink); }
 
 .dropdown-wrap{ position: relative; }
 .dropdown-menu{
@@ -355,7 +356,6 @@ select#adversarySelect:hover{
   border-radius: var(--radius);
   padding:8px 10px;
   margin-bottom:8px;
-  height: 80px;
 }
 .stepper{
   display:flex;
@@ -388,7 +388,7 @@ select#adversarySelect:hover{
   box-shadow: 0 0 0 4px var(--accent-dim);
 }
 .step-label{
-  font-size:13px;
+  font-size:16px;
   text-transform:uppercase;
   letter-spacing:0.06em;
   color: var(--ink-dim);
@@ -1280,7 +1280,7 @@ select#adversarySelect:hover{
 .panel,
 .stepper-panel{
   box-shadow:
-    0 8px 22px rgba(0,6,14,0.55),
+    0 8px 12px rgba(0,6,14,0.55),
     0 0 0 4px rgba(110,185,210,0.10),
     0 0 0 7px rgba(110,185,210,0.04);
 }
@@ -1463,9 +1463,9 @@ select#adversarySelect:hover{
   }
   #stepperPanel{
     grid-row: 1; grid-column: 2;
-    height: 68px;
-    margin: 0 0 12px;
-    padding: 4px 10px;
+    /* height: 68px; */
+    /* margin: 0 0 12px; */
+    padding-top: 8px;
   }
   .topbar-actions{
     grid-row: 1; grid-column: 3;
@@ -1477,8 +1477,7 @@ select#adversarySelect:hover{
 
   .step{ padding: 4px 2px; gap: 3px; }
   .step-connector{ top: 9px; }
-  .step-label{ font-size: 14px; }
-  .step-label span{ font-size: 12px !important; }
+  .step-label{ font-size: 18px; }
 
   /* board: left column (blight / loss / fear) and right column (invaders) */
   .layout{

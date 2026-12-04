@@ -1022,10 +1022,7 @@ function renderStepper(){
     if(!isEndPhase && state.phaseComplete[p.key]) cls += ' done';
     // During end phase, no step is highlighted (neutral)
     if(!isEndPhase && i === state.phaseIndex) cls += ' current';
-    let label = p.label;
-    if(p.key === 'invader' && state.invaderSubPhase){
-      label = p.label + '<br><span style="font-size:9px;opacity:0.75;">' + state.invaderSubPhase.charAt(0).toUpperCase() + state.invaderSubPhase.slice(1) + '</span>';
-    }
+    const label = p.label;
     div.className = cls;
     div.innerHTML = `<div class="step-connector"></div><div class="step-dot"></div><div class="step-label">${label}</div>`;
     div.id = `step-${p.label.toLowerCase()}`;
