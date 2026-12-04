@@ -59,24 +59,30 @@
   --terrain-C: #4f5fa1;    /* coastal indigo */
 
   --radius: 10px;
-  --font-display: "Exo 2", sans-serif;
-  --font-body: "Exo 2", serif;
+  --font-heading: "Alegreya", Georgia, serif;
+  --font-body: "Alegreya Sans", system-ui, sans-serif;
+  --font-display: "Alegreya Sans", system-ui, sans-serif;  /* numerals, terrain letters, counters */
+  --grain: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
 }
 
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
   background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 15%, #3b3123 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 85%, #1e2a1d 0%, transparent 60%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   min-height:100vh;
-  padding: 8px;
+  padding: 12px 10px;
   line-height:1.3;
 }
 
 ::selection{ background: var(--accent-dim); }
 
-h1,h2,h3{ font-family: var(--font-display); font-weight:600; margin:0; text-align:center }
+h1,h2,h3{ font-family: var(--font-heading); font-weight:700; margin:0; text-align:center }
 
 button{
   font-family: var(--font-body);
@@ -112,16 +118,20 @@ input,select{
 /* ---------- top bar ---------- */
 .topbar{
   display:flex;
-  align-items:baseline;
+  align-items:center;
   justify-content:space-between;
   gap:8px;
-  margin-bottom:8px;
-  padding-bottom:8px;
+  margin-bottom:10px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(217,201,168,0.18);
 }
 .topbar h1{
   color: var(--panel);
   font-size: 24px;
-  letter-spacing:0.01em;
+  letter-spacing:0.1em;
+  white-space:nowrap;
+  text-align:left;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6);
 }
 .topbar h1 .sub{
   display:none;
@@ -178,12 +188,13 @@ input,select{
    SETUP SCREEN
    ==================================================================== */
 .setup-screen{
-  max-width: 640px;
+  max-width: 350px;
   margin: 40px auto;
   background: var(--panel);
   border:1px solid var(--line);
   border-radius: var(--radius);
   padding: 32px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.25);
 }
 .load-error{
   max-width: 640px;
@@ -194,7 +205,20 @@ input,select{
   border-radius: var(--radius);
   color: var(--ink);
 }
-.setup-screen h2{ font-size:24px; margin-bottom:4px; }
+.setup-screen h2{
+  font-size:30px;
+  line-height:1.2;
+  letter-spacing:0.1em;
+  margin-bottom:4px;
+}
+.setup-screen h2::after{
+  content:"";
+  display:block;
+  width:96px;
+  height:2px;
+  margin:16px auto 24px;
+  background:linear-gradient(90deg, transparent, var(--line), transparent);
+}
 .field-group{ margin-bottom:22px; }
 .field-group label.field-label,
 .field-group button.field-label{
@@ -227,11 +251,11 @@ input,select{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  background: var(--panel-raised);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:12px 14px;
-  margin-bottom:8px;
+  background: var(--panel);
+  /* border:1px solid var(--line);
+  border-radius:8px; */
+  padding: 0px 8px;
+  margin-bottom: 8px;
 }
 .toggle-row .toggle-label{ font-size:14px; }
 .toggle-row .toggle-label .desc{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; }
@@ -257,16 +281,34 @@ input,select{
 .switch.on{ background: var(--accent-dim); }
 .switch.on::after{ transform: translateX(18px); background: var(--accent); }
 
-select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
+select#adversarySelect{
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  border: none;
+  background-color: var(--panel);
+}
+
+select#adversarySelect:hover{
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  /* border: 2px solid var(--accent); */
+  background-color: var(--accent-dim);
+}
 
 .setup-cta{
   width:100%;
   background: var(--accent);
   color: #fff;
-  font-weight:600;
-  font-size:15px;
+  font-family: var(--font-heading);
+  font-weight:700;
+  font-size:17px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
   padding:13px 0;
   margin-top:8px;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
 }
 .setup-cta:hover{ filter:brightness(1.08); }
 
@@ -313,12 +355,12 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   margin-bottom:8px;
 }
 .panel-header h2{
-  font-size:18px;
+  font-size:17px;
   text-transform:uppercase;
-  letter-spacing:0.08em;
+  letter-spacing:0.14em;
   color: var(--ink-faint);
-  font-family: var(--font-body);
-  font-weight:600;
+  font-family: var(--font-heading);
+  font-weight:700;
 }
 /* ---------- phase stepper ---------- */
 .stepper-panel{
@@ -449,9 +491,10 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   gap:4px;
 }
 .slot-name{
+  font-family: var(--font-heading);
   font-size:15px;
   text-transform:uppercase;
-  letter-spacing:0.08em;
+  letter-spacing:0.12em;
   font-weight:700;
 }
 .invader-slot.ravage .slot-name{ color: var(--ink-faint); }
@@ -563,7 +606,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
 .fc-modal-dot.is-current { background: var(--accent); }
 
 .fc-modal-title {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -675,7 +718,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   flex-shrink: 0;
 }
 .dv-title {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1013,7 +1056,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
 /* Stage label on deck pips */
 .inv-pip-stage{
   font-size: 12px;
-  font-weight: 600;
+  font-weight:700;
   font-family: var(--font-display);
   color: var(--ink);
   /* text-shadow: 0 1px 1px rgba(0,0,0,0.5); */
@@ -1057,6 +1100,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   grid-column: 1;
 }
 .fpc-earned-num{
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 28px;
@@ -1071,6 +1115,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   gap: 1px;
 }
 .fpc-tier-num{
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
@@ -1092,6 +1137,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   margin: 2px 0;
 }
 .fpc-count{
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--font-display);
   font-size: 54px;
   font-weight: 700;
@@ -1131,6 +1177,7 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   gap: 2px;
 }
 .bpc-count{
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--font-display);
   font-size: 54px;
   font-weight: 700;
@@ -1148,3 +1195,94 @@ select#adversarySelect{ width:100%; padding:9px 10px; font-size:14px; }
   letter-spacing: 0.06em;
   transition: color 0.3s ease;
 }
+
+
+/* ====================================================================
+   VISUAL POLISH LAYER: texture, icons, motion
+   ==================================================================== */
+
+/* ---------- parchment grain (same noise as Cartographers) ---------- */
+.panel,
+.modal,
+.setup-screen,
+.deck-viewer-modal,
+.load-error{
+  background-image: var(--grain);
+}
+
+/* ---------- icons (Material Symbols Rounded) ---------- */
+.icon{
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 1.25em;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: -0.22em;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.btn-ghost .icon{ font-size: 22px; vertical-align: middle; }
+.dv-close .icon{ font-size: 22px; vertical-align: middle; }
+
+/* ---------- adversary extra loss condition (was inline styles) ---------- */
+.adv-loss-header{ margin-bottom: 6px; }
+.adv-loss-header h2{
+  color: var(--blight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.adv-loss-text{
+  font-size: 15px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+
+/* ---------- help modal (was inline styles) ---------- */
+.help-body{ padding: 16px 18px 8px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.help-list{ margin: 0; padding-left: 18px; }
+.help-list li{ margin-bottom: 10px; }
+.help-list .icon{
+  font-family: 'Material Symbols Rounded';
+  letter-spacing: normal;
+  font-size: 1.2em;
+}
+.help-list li strong{
+  font-family: var(--font-heading);
+  font-size: 1.05em;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* ---------- motion ---------- */
+@keyframes overlay-in{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes modal-in{
+  from{ opacity:0; transform: translateY(8px) scale(0.96); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes sheet-up{ from{ transform: translateY(100%); } to{ transform:none; } }
+@keyframes counter-bump{ 0%{ transform:scale(1); } 40%{ transform:scale(1.25); } 100%{ transform:scale(1); } }
+@keyframes dot-pulse{
+  0%,100%{ box-shadow: 0 0 0 4px var(--accent-dim); }
+  50%{ box-shadow: 0 0 0 8px rgba(207,230,236,0); }
+}
+@keyframes panel-pulse{
+  0%,100%{ box-shadow: 0 0 0 1px var(--accent); }
+  50%{ box-shadow: 0 0 0 3px rgba(37,137,168,0.35); }
+}
+
+.modal-overlay.visible{ animation: overlay-in 0.18s ease-out; }
+.modal-overlay.visible .modal{ animation: modal-in 0.22s cubic-bezier(.2,.8,.2,1); }
+.deck-viewer-overlay.visible .deck-viewer-modal{ animation: sheet-up 0.28s cubic-bezier(.2,.8,.2,1); }
+
+#fearPoolNum, #bpcNum{ display:inline-block; }
+.bump{ animation: counter-bump 0.28s ease-out; }
+
+.step.current .step-dot{ animation: dot-pulse 1.8s ease-in-out infinite; }
+.invader-panel-active{ animation: panel-pulse 2s ease-in-out infinite; }

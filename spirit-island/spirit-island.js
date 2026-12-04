@@ -1180,9 +1180,21 @@ function invaderCardSquareHtml(card){
     </div>`;
 }
 
+function setCounter(id, value){
+  const node = el(id);
+  const next = String(value);
+  const changed = node.textContent !== next;
+  node.textContent = next;
+  if(changed){
+    node.classList.remove('bump');
+    void node.offsetWidth; // restart the animation
+    node.classList.add('bump');
+  }
+}
+
 function renderFear(){
   const threshold = fearThreshold();
-  el('fearPoolNum').textContent = state.fearCount;
+  setCounter('fearPoolNum', state.fearCount);
   el('terrorLevelStat').textContent = `Terror ${['','I','II','III'][state.terrorLevel]}`;
   el('fpcThresh').textContent = threshold;
 
@@ -1221,7 +1233,7 @@ function renderBlight(){
   const widget = el('blightWidget');
   widget.style.setProperty('--blight-accent', isBlighted ? 'var(--blight-blighted)' : 'var(--blight-healthy)');
 
-  el('bpcNum').textContent = state.blightRemaining;
+  setCounter('bpcNum', state.blightRemaining);
   el('bpcTotal').textContent = state.blightStart;
   el('bpcStatus').textContent = statusText;
   el('bpcStatus').style.color = accentColor;

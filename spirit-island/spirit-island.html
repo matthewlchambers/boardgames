@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spirit Island</title>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400&icon_names=close,help,search,warning&display=block" rel="stylesheet">
 <link rel="stylesheet" href="./spirit-island.css">
 </head>
 <body>
@@ -58,9 +59,9 @@
         <span class="sub" id="topbarSub">— players · adversary</span>
       </h1>
       <div class="topbar-actions">
-        <button class="btn-ghost" id="helpBtn" title="Help">❔</button>
+        <button class="btn-ghost" id="helpBtn" title="Help" aria-label="Help"><span class="icon" aria-hidden="true">help</span></button>
         <div class="dropdown-wrap" id="viewerDropdownWrap">
-          <button class="btn-ghost" id="viewerMenuBtn" title="View decks &amp; blight info" aria-haspopup="true" aria-expanded="false">🔍</button>
+          <button class="btn-ghost" id="viewerMenuBtn" title="View decks &amp; blight info" aria-haspopup="true" aria-expanded="false" aria-label="View decks and blight info"><span class="icon" aria-hidden="true">search</span></button>
           <div class="dropdown-menu" id="viewerMenu">
             <button class="dropdown-item" id="menuFearDeck">Fear Deck</button>
             <button class="dropdown-item" id="menuEventDeck">Event Deck</button>
@@ -172,10 +173,10 @@
       </div>
       <!-- adversary extra loss condition -->
       <div class="panel" id="adversaryLossPanel" style="display:none;">
-        <div class="panel-header" style="margin-bottom:6px;">
-          <h2 style="color:var(--blight);">⚠ Extra Loss Condition</h2>
+        <div class="panel-header adv-loss-header">
+          <h2><span class="icon" aria-hidden="true">warning</span> Extra Loss Condition</h2>
         </div>
-        <div id="adversaryLossText" style="font-size:14px; color:var(--ink-dim); line-height:1.5;"></div>
+        <div id="adversaryLossText" class="adv-loss-text"></div>
       </div>
 
       <!-- RIGHT COLUMN -->
@@ -222,7 +223,7 @@
         <span class="dv-threshold-label">Threshold <span id="dvThresholdValue">4</span></span>
         <button class="dv-threshold-btn" id="dvThresholdPlus" aria-label="Increase fear threshold">+</button>
       </div>
-      <button class="dv-close" id="fearInfoModalClose" aria-label="Close">✕</button>
+      <button class="dv-close" id="fearInfoModalClose" aria-label="Close"><span class="icon" aria-hidden="true">close</span></button>
     </div>
     <div class="dv-columns">
       <div class="dv-col" id="dvFearDeck">
@@ -256,14 +257,14 @@
     <div class="fc-modal-title">
       <span class="dv-title">How to Use This Board</span>
     </div>
-    <div style="padding:16px 18px; font-size:14px; line-height:1.5; color:var(--ink);">
-      <ul style="margin:0; padding-left:18px;">
-        <li style="margin-bottom:8px;"><strong>Phase bar:</strong> tap to advance.</li>
-        <li style="margin-bottom:8px;"><strong>Fear panel:</strong> tap or swipe/scroll up to add fear. Swipe/scroll down to remove.</li>
-        <li style="margin-bottom:8px;"><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
-        <li style="margin-bottom:8px;"><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>
-        <li style="margin-bottom:8px;"><strong>Invader panel:</strong> tap anywhere to advance the Ravage/Build/Explore sub-phase.</li>
-        <li style="margin-bottom:8px;"><strong>🔍 menu:</strong> view/manipulate the Fear, Event, or Invader decks; adjust the Fear pool; or view the Blight card. Inside deck viewer, tap to peek at a card; drag and drop to move cards.</li>
+    <div class="help-body">
+      <ul class="help-list">
+        <li><strong>Phase bar:</strong> tap to advance.</li>
+        <li><strong>Fear panel:</strong> tap or swipe/scroll up to add fear. Swipe/scroll down to remove.</li>
+        <li><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
+        <li><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>
+        <li><strong>Invader panel:</strong> tap anywhere to advance the Ravage/Build/Explore sub-phase.</li>
+        <li><strong><span class="icon" aria-hidden="true">search</span> menu:</strong> view/manipulate the Fear, Event, or Invader decks; adjust the Fear pool; or view the Blight card. Inside deck viewer, tap to peek at a card; drag and drop to move cards.</li>
       </ul>
     </div>
   </div>
@@ -274,7 +275,7 @@
   <div class="deck-viewer-modal" id="eventDeckViewerBox" role="dialog" aria-modal="true" aria-label="Event deck viewer">
     <div class="dv-header">
       <span class="dv-title">Event Deck</span>
-      <button class="dv-close" id="eventDeckViewerClose" aria-label="Close">✕</button>
+      <button class="dv-close" id="eventDeckViewerClose" aria-label="Close"><span class="icon" aria-hidden="true">close</span></button>
     </div>
     <div class="dv-columns">
       <div class="dv-col">
@@ -295,7 +296,7 @@
   <div class="deck-viewer-modal" id="invaderDeckViewerBox" role="dialog" aria-modal="true" aria-label="Invader deck viewer">
     <div class="dv-header">
       <span class="dv-title">Invader Deck</span>
-      <button class="dv-close" id="invaderDeckViewerClose" aria-label="Close">✕</button>
+      <button class="dv-close" id="invaderDeckViewerClose" aria-label="Close"><span class="icon" aria-hidden="true">close</span></button>
     </div>
     <div class="dv-columns">
       <div class="dv-col">
@@ -334,7 +335,7 @@
   <div class="deck-viewer-modal" id="logModalBox" role="dialog" aria-modal="true" aria-label="Game log">
     <div class="dv-header">
       <span class="dv-title">Game Log</span>
-      <button class="dv-close" id="logModalClose" aria-label="Close">✕</button>
+      <button class="dv-close" id="logModalClose" aria-label="Close"><span class="icon" aria-hidden="true">close</span></button>
     </div>
     <div style="flex:1; overflow-y:auto; padding:8px 12px; min-height:0; -webkit-overflow-scrolling:touch;">
       <div class="log-list" id="logList" style="max-height:none;"></div>
