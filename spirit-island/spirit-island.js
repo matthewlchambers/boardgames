@@ -1149,13 +1149,11 @@ function renderActionSlot(slotId, cards){
   // Multiple cards: stack them offset mostly downward (so the terrain
   // letter of each card stays legible) with a small rightward nudge,
   // plus a count badge.
-  const X_OFFSET = 6;
-  const Y_OFFSET = 45; // ~50% of the 60px card height
-  const totalW = 60 + X_OFFSET * (list.length - 1);
-  const totalH = 60 + Y_OFFSET * (list.length - 1);
-  let html = `<div class="slot-stack" style="width:${totalW}px;height:${totalH}px;">`;
+  // Offsets live in CSS (.slot-stack / .slot-stack-item) so landscape can
+  // fan the stack sideways instead of downwards.
+  let html = `<div class="slot-stack" style="--n:${list.length};">`;
   list.forEach((card, i) => {
-    html += `<div style="position:absolute; top:${i*Y_OFFSET}px; left:${i*X_OFFSET}px; z-index:${i};">${invaderCardSquareHtml(card)}</div>`;
+    html += `<div class="slot-stack-item" style="--i:${i};">${invaderCardSquareHtml(card)}</div>`;
   });
   slot.innerHTML = html;
   applyHexOutlines(slot);
@@ -2460,6 +2458,22 @@ function addSwipeHandler(element, onUp, onDown){
 
 function wireGameScreen(){
   el('stepperPanel').addEventListener('click', advancePhase);
+
+  // --- +/- buttons (visible in landscape; tap/swipe/scroll keep working) ---
+  el('fearPlusBtn').addEventListener('click', () => adjustFear(1));
+  el('fearMinusBtn').addEventListener('click', () => adjustFear(-1));
+  el('blightPlusBtn').addEventListener('click', () => adjustBlight(1));   // return blight
+  el('blightMinusBtn').addEventListener('click', () => adjustBlight(-1)); // place blight
+
+  // Card hex outlines are measured in px at render time, so redraw the board
+  // when the orientation or window size changes the card size.
+  let boardResizeTimer = null;
+  const redrawBoard = () => {
+    clearTimeout(boardResizeTimer);
+    boardResizeTimer = setTimeout(() => { if(state) renderInvaderBoard(); }, 150);
+  };
+  window.addEventListener('resize', redrawBoard);
+  window.addEventListener('orientationchange', redrawBoard);
 
   // --- Fear panel ---
   // Tap: increment (but not when tapping subtract bar)

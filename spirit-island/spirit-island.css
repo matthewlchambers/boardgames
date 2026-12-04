@@ -618,13 +618,13 @@ select#adversarySelect:hover{
    CLASSES FOR ACTION & EXPLORE SLOTS (REPLACES INLINE STYLES)
    ==================================================================== */
 .slot-empty {
-  width: 72px !important;
-  height: 72px !important;
+  width: var(--slot-card, 72px) !important;
+  height: var(--slot-card, 72px) !important;
   font-size: 12px !important;
 }
 .slot-rect {
-  width: 90px;
-  height: 72px;
+  width: calc(var(--slot-card, 72px) * 1.25);
+  height: var(--slot-card, 72px);
   display: inline-flex;
   border-radius: 7px;
   overflow: hidden;
@@ -644,12 +644,12 @@ select#adversarySelect:hover{
 }
 .slot-text-lg {
   font-weight: 800;
-  font-size: 36px;
+  font-size: calc(var(--slot-card, 72px) * 0.5);
 }
 .slot-sq-content {
-  width: 72px !important;
-  height: 72px !important;
-  font-size: 28px !important;
+  width: var(--slot-card, 72px) !important;
+  height: var(--slot-card, 72px) !important;
+  font-size: calc(var(--slot-card, 72px) * 0.39) !important;
   flex-direction: column;
   justify-content: center;
   line-height: 1.05;
@@ -1379,3 +1379,200 @@ select#adversarySelect:hover{
 /* keep two-digit fear thresholds (e.g. 0/12) on one line */
 .fpc-count, .bpc-count{ white-space: nowrap; }
 .fpc-center{ min-width: 0; }
+
+
+/* ====================================================================
+   STACKED CARDS (positions come from CSS so landscape can fan them sideways)
+   ==================================================================== */
+.slot-stack{
+  --major: calc(var(--slot-card, 72px) * 0.625);
+  --minor: 6px;
+  position: relative;
+  margin: 0 auto;
+  width:  calc(var(--slot-card, 72px) + var(--minor) * (var(--n, 1) - 1));
+  height: calc(var(--slot-card, 72px) + var(--major) * (var(--n, 1) - 1));
+}
+.slot-stack-item{
+  position: absolute;
+  top:  calc(var(--i, 0) * var(--major));
+  left: calc(var(--i, 0) * var(--minor));
+  z-index: var(--i, 0);
+}
+
+/* ====================================================================
+   +/- BUTTONS (shown in landscape only; swipe/scroll/tap still work)
+   ==================================================================== */
+.adj-btn{
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-raised);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adj-btn svg{ width: 22px; height: 22px; }
+.adj-btn:active{ transform: scale(0.94); background: var(--line); }
+
+/* ====================================================================
+   PORTRAIT: a little more room at the top (iPhone blurs the very top)
+   ==================================================================== */
+@media (orientation: portrait){
+  body{ padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+}
+
+/* ====================================================================
+   LANDSCAPE (Fire TV / tablets / phones turned sideways)
+   Header row: title | phase bar | buttons. Below: ~40% column with
+   Blight, Extra Loss, Fear; ~60% column with the Invader board.
+   Everything fits the viewport height; no page scroll.
+   ==================================================================== */
+@media (orientation: landscape){
+  body{
+    --pad-t: max(20px, env(safe-area-inset-top, 0px));
+    --pad-b: max(20px, env(safe-area-inset-bottom, 0px));
+    padding: var(--pad-t) max(28px, env(safe-area-inset-right, 0px)) var(--pad-b) max(28px, env(safe-area-inset-left, 0px));
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* game screen becomes a grid: header row, optional loss banner, board */
+  .game-screen.visible{
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 0;
+    height: calc(100vh - var(--pad-t) - var(--pad-b));
+    height: calc(100dvh - var(--pad-t) - var(--pad-b));
+  }
+  .topbar{ display: contents; }
+  .topbar h1{
+    grid-row: 1; grid-column: 1;
+    align-self: center;
+    margin: 0 0 12px;
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  #stepperPanel{
+    grid-row: 1; grid-column: 2;
+    height: 68px;
+    margin: 0 0 12px;
+    padding: 4px 10px;
+  }
+  .topbar-actions{
+    grid-row: 1; grid-column: 3;
+    align-self: center;
+    margin: 0 0 12px;
+  }
+  .btn-ghost{ height: 44px; min-width: 44px; }
+  #lossBanner{ grid-row: 2; grid-column: 1 / -1; margin: 0 0 12px; }
+
+  .step{ padding: 4px 2px; gap: 3px; }
+  .step-connector{ top: 9px; }
+  .step-label{ font-size: 14px; }
+  .step-label span{ font-size: 12px !important; }
+
+  /* board: left column (blight / loss / fear) and right column (invaders) */
+  .layout{
+    grid-row: 3; grid-column: 1 / -1;
+    min-height: 0;
+    grid-template-columns: 2fr 3fr;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "blight invaders"
+      "loss   invaders"
+      "fear   invaders";
+    gap: 12px;
+    align-items: stretch;
+  }
+  .layout:has(#adversaryLossPanel[style*="none"]){
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "blight invaders"
+      "fear   invaders";
+  }
+  .left-col, .feb-row{ display: contents; }
+  .right-col{ display: none; }
+  .layout .panel{ margin: 0; min-height: 0; }
+  #blightPanel{ grid-area: blight; }
+  #adversaryLossPanel{ grid-area: loss; }
+  #fearPanel{ grid-area: fear; }
+  #invaderPanel{ grid-area: invaders; }
+
+  .adv-loss-text{ font-size: 16px; }
+
+  /* blight + fear: title row with + on the left and - on the right */
+  #blightPanel, #fearPanel{
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+  }
+  #blightPanel .panel-header, #fearPanel .panel-header{
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .adj-btn{ display: flex; }
+  .blight-pip-widget, .fear-pip-widget{
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+  .fpc-count, .bpc-count{ font-size: clamp(44px, 10vh, 62px); }
+  .fpc-terror, .bpc-status{ font-size: 16px; }
+
+  /* invader board: three rows (ravage / build / explore), then discard and deck columns */
+  #invaderPanel{ display: flex; flex-direction: column; padding: 12px 14px; }
+  .invader-board-inner{
+    --slot-card: clamp(48px, 28vh - 49px, 112px);
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .invader-slots{
+    grid-column: 1; grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .invader-slot{
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 2px 14px;
+    border-radius: 10px;
+  }
+  .invader-slot:has(.slot-name.slot-active){ background: rgba(37,137,168,0.14); }
+  .slot-name{ width: 92px; flex: none; font-size: 16px; text-align: left; }
+  .invader-slot .terrain-square{ margin: 0; }
+  .slot-stack{
+    margin: 0;
+    width:  calc(var(--slot-card, 72px) + var(--major) * (var(--n, 1) - 1));
+    height: calc(var(--slot-card, 72px) + var(--minor) * (var(--n, 1) - 1));
+  }
+  .slot-stack-item{
+    top:  calc(var(--i, 0) * var(--minor));
+    left: calc(var(--i, 0) * var(--major));
+  }
+
+  /* discard (left of deck), then deck; bigger pips */
+  #invaderDiscardTrack{ grid-column: 2; grid-row: 1; }
+  #invaderDeckTrack{ grid-column: 3; grid-row: 1; }
+  .invader-pip-track{ gap: 4px; }
+  .inv-pip{ width: 40px; }
+  .inv-pip-deck, .inv-pip-discard{ height: clamp(14px, 3.6vh, 24px); }
+  .inv-pip-stage{ font-size: 16px; }
+  .inv-pip-reminder{ width: 12px; height: 12px; }
+}

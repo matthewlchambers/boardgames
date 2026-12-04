@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Spirit Island</title>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400&icon_names=close,help,search,warning&display=block" rel="stylesheet">
@@ -98,7 +98,9 @@
           <!-- blight -->
           <div class="panel" id="blightPanel">
             <div class="panel-header">
+              <button type="button" class="adj-btn" id="blightPlusBtn" aria-label="Return blight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
               <h2>Blight</h2>
+              <button type="button" class="adj-btn" id="blightMinusBtn" aria-label="Place blight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
             <div class="blight-pip-widget" id="blightWidget">
               <div class="bpc-center">
@@ -125,7 +127,9 @@
           <!-- fear -->
           <div class="panel" id="fearPanel">
             <div class="panel-header">
+              <button type="button" class="adj-btn" id="fearPlusBtn" aria-label="Add fear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
               <h2>Fear</h2>
+              <button type="button" class="adj-btn" id="fearMinusBtn" aria-label="Remove fear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
             <div class="fear-pip-widget" id="fearWidget">
               <div class="fpc-side fpc-earned" id="fpcEarned" title="Earned fear cards">
