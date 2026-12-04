@@ -24,7 +24,7 @@
    ==================================================================== */
 
 :root{
-  --bg: #2a241a;
+  --bg: #0a1f30;
   --panel: #d9c9a8;
   --panel-raised: #d4c49f;
   --line: #a8956e;
@@ -62,7 +62,7 @@
   --font-heading: "Alegreya", Georgia, serif;
   --font-body: "Alegreya Sans", system-ui, sans-serif;
   --font-display: "Alegreya Sans", system-ui, sans-serif;  /* numerals, terrain letters, counters */
-  --grain: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
 }
 
 *{box-sizing:border-box;}
@@ -70,8 +70,9 @@ html,body{margin:0;padding:0;}
 body{
   background: var(--bg);
   background-image:
-    radial-gradient(ellipse at 20% 15%, #3b3123 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 85%, #1e2a1d 0%, transparent 60%);
+    radial-gradient(ellipse at 15% 8%, rgba(46,130,158,0.38) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 60%, rgba(24,84,112,0.30) 0%, transparent 60%),
+    linear-gradient(180deg, #0d2f45 0%, #0a2236 40%, #06141f 100%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
@@ -123,7 +124,7 @@ input,select{
   gap:8px;
   margin-bottom:10px;
   padding-bottom:10px;
-  border-bottom:1px solid rgba(217,201,168,0.18);
+  border-bottom:1px solid rgba(150,205,225,0.22);
 }
 .topbar h1{
   color: var(--panel);
@@ -143,7 +144,7 @@ input,select{
 }
 .btn-ghost{
   background:transparent;
-  border:1px solid var(--ink-dim);
+  border:1px solid rgba(217,201,168,0.45);
   color: var(--panel);
   padding:5px 9px;
   font-size:18px;
@@ -231,21 +232,6 @@ input,select{
   font-family: inherit;
 }
 
-.player-count-row{ display:flex; gap:6px; }
-.count-btn{
-  flex:1;
-  background: var(--panel-raised);
-  border:1px solid var(--line);
-  color: var(--ink-dim);
-  padding:10px 0;
-  font-size:15px;
-  font-family: var(--font-body);
-}
-.count-btn.active{
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent);
-}
 
 .toggle-row{
   display:flex;
@@ -545,7 +531,7 @@ select#adversarySelect:hover{
   display:none;
   position:fixed;
   inset:0;
-  background: rgba(8,12,10,0.78);
+  background: rgba(3,13,22,0.80);
   backdrop-filter: blur(2px);
   align-items:center;
   justify-content:center;
@@ -1286,3 +1272,110 @@ select#adversarySelect:hover{
 
 .step.current .step-dot{ animation: dot-pulse 1.8s ease-in-out infinite; }
 .invader-panel-active{ animation: panel-pulse 2s ease-in-out infinite; }
+
+
+/* ====================================================================
+   ISLANDS: panels float on the water with a faint shallows halo
+   ==================================================================== */
+.panel,
+.stepper-panel{
+  box-shadow:
+    0 8px 22px rgba(0,6,14,0.55),
+    0 0 0 4px rgba(110,185,210,0.10),
+    0 0 0 7px rgba(110,185,210,0.04);
+}
+.setup-screen{
+  box-shadow:
+    0 12px 40px rgba(0,6,14,0.6),
+    0 0 0 5px rgba(110,185,210,0.10),
+    0 0 0 9px rgba(110,185,210,0.04),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+
+/* ====================================================================
+   SETUP SLIDERS (player count, adversary level)
+   ==================================================================== */
+.field-group label.field-label .field-value{
+  float: right;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--accent);
+  line-height: 1;
+}
+.slider-wrap{ padding: 2px 0 0; }
+.slider{
+  --pct: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;           /* tall hit area; the visible track is thinner */
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider::-webkit-slider-runnable-track{
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--line) var(--pct));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+}
+.slider::-moz-range-track{
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+}
+.slider::-moz-range-progress{
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;       /* centers the thumb on the 6px track */
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.1s ease;
+}
+.slider::-moz-range-thumb{
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.slider:active::-webkit-slider-thumb{ transform: scale(1.12); }
+.slider:focus-visible{ outline: none; }
+.slider:focus-visible::-webkit-slider-thumb{ outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider:focus-visible::-moz-range-thumb{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.slider-ticks{
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 12px 0;    /* half the thumb width, so ticks sit under the thumb positions */
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+}
+.slider-ticks span{ min-width: 1ch; text-align: center; }
+.slider-ticks span.active{ color: var(--accent); font-weight: 800; }
+
+/* keep two-digit fear thresholds (e.g. 0/12) on one line */
+.fpc-count, .bpc-count{ white-space: nowrap; }
+.fpc-center{ min-width: 0; }

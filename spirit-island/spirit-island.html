@@ -19,8 +19,11 @@
     <h2>Spirit Island<br>Invader Board</h2>
 
     <div class="field-group">
-      <label class="field-label">Player count</label>
-      <div class="player-count-row" id="playerCountRow"></div>
+      <label class="field-label" for="playerCountSlider">Player count <span class="field-value" id="playerCountValue">1</span></label>
+      <div class="slider-wrap" id="playerCountRow">
+        <input type="range" class="slider" id="playerCountSlider" min="1" max="6" step="1" value="1">
+        <div class="slider-ticks" id="playerCountTicks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+      </div>
     </div>
 
     <div class="field-group">
@@ -41,8 +44,11 @@
     </div>
 
     <div class="field-group" id="adversaryLevelGroup" style="display:none;">
-      <label class="field-label">Adversary Level</label>
-      <div class="player-count-row" id="adversaryLevelRow"></div>
+      <label class="field-label" for="adversaryLevelSlider">Adversary Level <span class="field-value" id="adversaryLevelValue">0</span></label>
+      <div class="slider-wrap" id="adversaryLevelRow">
+        <input type="range" class="slider" id="adversaryLevelSlider" min="0" max="1" step="1" value="0">
+        <div class="slider-ticks" id="adversaryLevelTicks"></div>
+      </div>
     </div>
 
     <button class="setup-cta" id="startGameBtn">Start Game</button>
@@ -259,7 +265,7 @@
     </div>
     <div class="help-body">
       <ul class="help-list">
-        <li><strong>Phase bar:</strong> tap to advance.</li>
+        <li><strong>Phase bar:</strong> tap to advance, including through Ravage, Build, and Explore.</li>
         <li><strong>Fear panel:</strong> tap or swipe/scroll up to add fear. Swipe/scroll down to remove.</li>
         <li><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
         <li><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>

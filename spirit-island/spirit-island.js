@@ -559,7 +559,8 @@ function advancePhase(){
       break;
 
     case 'invader':
-      // Invader sub-phases handled by invader panel click
+      // Phase bar and invader panel both step through Ravage/Build/Explore
+      advanceInvaderSubPhase();
       break;
 
     case 'end':
@@ -2306,19 +2307,20 @@ let setupUseBlightCard = true;
 let setupUseEvents = true;
 let setupAdversaryLevel = 0;
 
+/* Shared slider helper: fills the track up to the thumb, shows the value,
+   and highlights the matching tick label. */
+function syncSlider(input, valueEl, ticksEl, displayValue){
+  const min = Number(input.min), max = Number(input.max);
+  const pct = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
+  input.style.setProperty('--pct', pct + '%');
+  valueEl.textContent = displayValue;
+  [...ticksEl.children].forEach((t, i) => t.classList.toggle('active', i === Number(input.value) - min));
+}
+
 function renderPlayerCountRow(){
-  const row = el('playerCountRow');
-  row.innerHTML = '';
-  for(let n=1; n<=6; n++){
-    const btn = document.createElement('button');
-    btn.className = 'count-btn' + (n === setupPlayerCount ? ' active' : '');
-    btn.textContent = n;
-    btn.addEventListener('click', () => {
-      setupPlayerCount = n;
-      renderPlayerCountRow();
-    });
-    row.appendChild(btn);
-  }
+  const input = el('playerCountSlider');
+  input.value = setupPlayerCount;
+  syncSlider(input, el('playerCountValue'), el('playerCountTicks'), setupPlayerCount);
 }
 
 function renderAdversarySelect(){
@@ -2326,12 +2328,14 @@ function renderAdversarySelect(){
   sel.innerHTML = DATA.adversaries.map((a, i) => `<option value="${i}">${a.name}</option>`).join('');
 }
 
+let setupLevelKeys = [];
+
 function renderAdversaryLevelRow(){
   const adversaryIndex = parseInt(el('adversarySelect').value, 10);
   const adversary = getAdversary(adversaryIndex);
   const levelKeys = Object.keys(adversary.levels || {}).map(Number).sort((a,b) => a-b);
   const group = el('adversaryLevelGroup');
-  const row = el('adversaryLevelRow');
+  setupLevelKeys = levelKeys;
 
   // Only show if the adversary has more than 1 level
   if(levelKeys.length <= 1){
@@ -2342,20 +2346,29 @@ function renderAdversaryLevelRow(){
   group.style.display = 'block';
   if(!levelKeys.includes(setupAdversaryLevel)) setupAdversaryLevel = levelKeys[0];
 
-  row.innerHTML = '';
-  levelKeys.forEach(lvl => {
-    const btn = document.createElement('button');
-    btn.className = 'count-btn' + (lvl === setupAdversaryLevel ? ' active' : '');
-    btn.textContent = String(lvl);
-    btn.addEventListener('click', () => {
-      setupAdversaryLevel = lvl;
-      renderAdversaryLevelRow();
-    });
-    row.appendChild(btn);
-  });
+  // The slider moves through positions 0..n-1; each position maps to a level key
+  const input = el('adversaryLevelSlider');
+  const ticks = el('adversaryLevelTicks');
+  input.min = 0;
+  input.max = levelKeys.length - 1;
+  input.step = 1;
+  input.value = levelKeys.indexOf(setupAdversaryLevel);
+  ticks.innerHTML = levelKeys.map(l => `<span>${l}</span>`).join('');
+  syncSlider(input, el('adversaryLevelValue'), ticks, setupAdversaryLevel);
 }
 
 function wireSetupScreen(){
+  el('playerCountSlider').addEventListener('input', (e) => {
+    setupPlayerCount = parseInt(e.target.value, 10);
+    renderPlayerCountRow();
+  });
+  el('adversaryLevelSlider').addEventListener('input', (e) => {
+    const lvl = setupLevelKeys[parseInt(e.target.value, 10)];
+    if(lvl === undefined) return;
+    setupAdversaryLevel = lvl;
+    syncSlider(e.target, el('adversaryLevelValue'), el('adversaryLevelTicks'), lvl);
+  });
+
   renderPlayerCountRow();
   renderAdversarySelect();
   renderAdversaryLevelRow();
