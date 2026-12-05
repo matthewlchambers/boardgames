@@ -342,7 +342,7 @@ select#adversarySelect:hover{
 }
 .step.done{ opacity:1; }
 .step.current{ opacity:1; }
-.step{ --marker-h: 30px; --step-pad: 6px; }
+.step{ --marker-h: 36px; --step-pad: 6px; }
 /* marker + connector are shared by the phase stepper (.step) and the
    invader sub-phase stepper (.invader-slot): same colours, scale and pulse */
 .step-marker{
@@ -433,9 +433,9 @@ select#adversarySelect:hover{
 
 /* ---------- compact invader slots ---------- */
 .invader-slots{
-  --marker-h: 40px;
-  --slot-gap: 6px;
-  --slot-card: 64px;
+  --marker-h: 50px;
+  --slot-gap: 24px;
+  --slot-card: 90px;
   display:grid;
   grid-template-columns: auto auto;               /* marker column | card column */
   grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -960,7 +960,7 @@ select#adversarySelect:hover{
 
 /* base invader pip */
 .inv-pip{
-  width: 16px;
+  width: 24px;
   flex-shrink: 0;
   border-radius: 3px;
   display: flex;
@@ -977,7 +977,7 @@ select#adversarySelect:hover{
 }
 /* deck pips: face-down, uniform dark with stage label */
 .inv-pip-deck{
-  height: 12px;
+  height: 18px;
   background: var(--panel-raised);
   border: 1px solid var(--ink-faint);
   color: var(--ink-dim);
@@ -985,8 +985,8 @@ select#adversarySelect:hover{
 }
 /* reminder object: circular, smaller */
 .inv-pip-reminder{
-  width: 8px;
-  height: 8px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--ink-dim);
   border: 1px solid var(--accent);
@@ -995,7 +995,7 @@ select#adversarySelect:hover{
 }
 /* discard pips: terrain colored, face-up */
 .inv-pip-discard{
-  height: 12px;
+  height: 18px;
 }
 /* split pip for dual-terrain */
 .inv-pip.split{
@@ -1013,13 +1013,13 @@ select#adversarySelect:hover{
 }
 /* Stage label on deck pips */
 .inv-pip-stage{
-  font-size: 12px;
+  font-size: 18px;
   font-weight:700;
   font-family: var(--font-display);
   color: var(--ink);
   /* text-shadow: 0 1px 1px rgba(0,0,0,0.5); */
   line-height: 1;
-  transform: translateY(-10%);
+  /* transform: translateY(-10%); */
   display: inline-block;
   pointer-events: none;
 }
@@ -1105,10 +1105,11 @@ select#adversarySelect:hover{
   transition: color 0.3s ease;
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
 }
-.fpc-count .fpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
-.fpc-count .fpc-thresh{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
+.fpc-count .fpc-slash{ font-size: 0.65em; opacity: 0.55; margin: 0 1px; }
+.fpc-count .fpc-thresh{ font-size: 0.75em; opacity: 0.7; color: var(--ink-dim); }
 .fpc-terror{
   font-size: 14px;
+  font-weight: 500;
   color: var(--fear-accent);
   letter-spacing: 0.06em;
   transition: color 0.3s ease;
@@ -1145,10 +1146,11 @@ select#adversarySelect:hover{
   transition: color 0.3s ease;
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
 }
-.bpc-count .bpc-slash{ font-size: 0.65em; opacity: 0.4; margin: 0 1px; }
-.bpc-count .bpc-total{ font-size: 0.75em; opacity: 0.55; color: var(--ink-dim); }
+.bpc-count .bpc-slash{ font-size: 0.65em; opacity: 0.55; margin: 0 1px; }
+.bpc-count .bpc-total{ font-size: 0.75em; opacity: 0.7; color: var(--ink-dim); }
 .bpc-status{
   font-size: 14px;
+  font-weight: 500;
   color: var(--blight-accent);
   letter-spacing: 0.06em;
   transition: color 0.3s ease;
@@ -1217,6 +1219,7 @@ select#adversarySelect:hover{
   letter-spacing: 0.04em;
   color: var(--accent);
 }
+.help-list.landscape {display: none;}
 
 /* ---------- motion ---------- */
 @keyframes overlay-in{ from{ opacity:0; } to{ opacity:1; } }
@@ -1397,7 +1400,7 @@ select#adversarySelect:hover{
      narrow left rail and the board on the right */
   .game-screen.visible{
     display: grid;
-    --btn-size: clamp(36px, 10.5vh, 44px);
+    --btn-size: clamp(36px, 12vh, 52px);
     --btn-gutter: calc(var(--btn-size) + 10px);   /* viewer-button column left of the stepper */
     --rail-w: calc(var(--btn-gutter) + clamp(76px, 11vw, 110px));
     grid-template-columns: var(--rail-w) 1fr;
@@ -1447,7 +1450,7 @@ select#adversarySelect:hover{
   /* vertical stepper: steps share the height equally, icons centred in each */
   .stepper{ flex: 1; min-height: 0; flex-direction: column; }
   .step{
-    --marker-h: clamp(28px, 8vh, 48px);
+    --marker-h: clamp(28px, 10vh, 60px);
     flex: 1;
     min-height: 0;
     padding: 0;
@@ -1502,8 +1505,11 @@ select#adversarySelect:hover{
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
   }
-  .fpc-count, .bpc-count{ font-size: clamp(44px, 10vh, 62px); }
-  .fpc-terror, .bpc-status{ font-size: 16px; }
+  .fpc-count, .bpc-count{ font-size: clamp(44px, 20vh, 84px); }
+  .fpc-terror, .bpc-status{ font-size: 28px; font-weight: 500; }
+  .fpc-earned-num { font-size: 48px; }
+  .fpc-tier-num { font-size: 36px; margin-top: -4px; margin-bottom: 2px;}
+  .fpc-tier-line { width: 18px; height: 2px}
 
   /* invader row: discard gutter | panel (stepper only) | deck gutter */
   .invader-row{
@@ -1512,8 +1518,8 @@ select#adversarySelect:hover{
   }
   #invaderPanel{ display: flex; flex-direction: column; padding: 12px 14px; }
   .invader-slots{
-    --slot-card: clamp(48px, 28vh - 49px, 112px);
-    --marker-h: clamp(32px, calc(var(--slot-card) * 0.6), 56px);
+    --slot-card: clamp(48px, 32vh - 49px, 120px);
+    --marker-h: clamp(32px, calc(var(--slot-card) * 0.6), 72px);
     flex: 1;
     min-height: 0;
     column-gap: 18px;
@@ -1522,11 +1528,14 @@ select#adversarySelect:hover{
   /* bigger pips */
   .invader-row .invader-pip-track{ padding: 12px 0; }
   .invader-pip-track{ gap: 4px; }
-  .inv-pip{ width: 40px; }
-  .inv-pip-deck, .inv-pip-discard{ height: clamp(14px, 3.6vh, 24px); }
-  .inv-pip-stage{ font-size: 16px; }
+  .inv-pip{ width: 42px }
+  .inv-pip-deck, .inv-pip-discard{ height: clamp(14px, 4.8vh, 28px); }
+  .inv-pip-stage{ font-size: 24px; font-weight: 900;}
   .inv-pip-reminder{ width: 12px; height: 12px; }
 }
+
+.help-list.portrait {display: none;}
+.help-list.landscape {display: block;}
 
 
 /* ====================================================================
@@ -1556,7 +1565,7 @@ select#adversarySelect:hover{
 #blightPanel::before, #fearPanel::before{
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 12px;
   z-index: -1;
   pointer-events: none;
   opacity: 0.16;
@@ -1591,6 +1600,22 @@ select#adversarySelect:hover{
     bottom: calc(100% + 19px);      /* panel padding + border + 10px gap */
   }
 }
-.phase-viewer-btn .ico{ width:20px; height:24px; }
+.phase-viewer-btn .ico {
+  width: 24px;
+  height: 29px;
+}
+
+@media (orientation: landscape) {
+  .phase-viewer-btn .ico {
+    width: 28px;
+    height: 34px;
+  }
+
+  .phase-viewer-btn {
+    padding: 1px;
+  }
+}
+
+/* .phase-viewer-btn .ico{ width:20px; height:24px; } */
 .phase-viewer-btn:disabled{ opacity:0.35; cursor:default; }
 .phase-viewer-btn:disabled:hover{ background-color: transparent; color: var(--panel); }

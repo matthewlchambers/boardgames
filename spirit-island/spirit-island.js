@@ -93,6 +93,7 @@ function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adver
     fearCount: 0,
     terrorLevel: 1,
     earnedFearQueue: [],
+    earnedFearTiers: [],
     fearThresholdAdjust: 0,
 
     blightRemaining: 0,
@@ -373,6 +374,10 @@ function loadState(){
     if(!raw) return null;
     const parsed = JSON.parse(raw);
     if(parsed && !parsed.invaderUnused) parsed.invaderUnused = [];
+    if(parsed && !Array.isArray(parsed.earnedFearTiers)) parsed.earnedFearTiers = [];
+    if(parsed && parsed.earnedFearTiers.length < (parsed.earnedFearQueue || []).length) {
+      parsed.earnedFearTiers.unshift(...Array((parsed.earnedFearQueue || []).length - parsed.earnedFearTiers.length).fill(null));
+    }
     return parsed;
   }catch(e){
     return null;
@@ -815,6 +820,15 @@ function fearTierOfIndex(deckIndex) {
   return tier;
 }
 
+function insertFearCardAtTierStart(card, tier) {
+  let insertIndex = 0;
+  for (let i = 0; i < state.fearDeck.length; i++) {
+    const item = state.fearDeck[i];
+    if (item.divider && item.tier < tier) insertIndex = i + 1;
+  }
+  state.fearDeck.splice(insertIndex, 0, card);
+}
+
 // Count non-divider cards in each tier section of fearDeck.
 // Returns [t1count, t2count, t3count].
 function fearDeckTierCounts() {
@@ -865,6 +879,7 @@ function adjustFear(delta){
         cardIndex++;
       }
       if(cardIndex >= state.fearDeck.length) break;
+      const cardTier = fearTierOfIndex(cardIndex);
       const card = state.fearDeck.splice(cardIndex, 1)[0];
       if(card.reminder){
         state.fearCount += threshold;
@@ -879,6 +894,7 @@ function adjustFear(delta){
         break;
       }
       state.earnedFearQueue.push(card);
+      state.earnedFearTiers.push(cardTier);
       earned = true;
       recomputeTerrorLevel();
     }
@@ -894,7 +910,9 @@ function adjustFear(delta){
       log(`Fear −1 (${state.fearCount}/${threshold}).`);
     } else if(state.earnedFearQueue.length > 0){
       const card = state.earnedFearQueue.pop();
-      state.fearDeck.unshift(card);
+      const recordedTier = state.earnedFearTiers.pop();
+      const cardTier = [1, 2, 3].includes(recordedTier) ? recordedTier : state.terrorLevel;
+      insertFearCardAtTierStart(card, cardTier);
       state.fearCount = threshold - 1;
       recomputeTerrorLevel();
       log(`Fear card returned to deck (${state.fearCount}/${threshold}).`);
@@ -1343,7 +1361,10 @@ function openFearModal(card){
 
 function advanceFearModal(){
   const card = state.earnedFearQueue.shift();
-  if(card) state.fearDiscard.push(card);
+  if(card) {
+    state.fearDiscard.push(card);
+    state.earnedFearTiers.shift();
+  }
   recomputeTerrorLevel();
   saveState();
   renderAll();
@@ -1923,6 +1944,12 @@ function dvMoveCard(fromZone, fromIndex, toZone, toIndex) {
   if (!fromArr || !toArr) return;
   if (fromIndex < 0 || fromIndex >= fromArr.length) return;
 
+  const sourceFearTier = fromZone === 'fearDeck' && !fromArr[fromIndex].divider
+    ? fearTierOfIndex(fromIndex)
+    : null;
+  const earnedFearTier = fromZone === 'fearEarned'
+    ? state.earnedFearTiers.splice(fromIndex, 1)[0]
+    : null;
   const card = fromArr.splice(fromIndex, 1)[0];
 
   // Clamp toIndex after removal (if same array, it shifted)
@@ -1931,6 +1958,10 @@ function dvMoveCard(fromZone, fromIndex, toZone, toIndex) {
     : Math.min(toIndex, toArr.length);
 
   toArr.splice(insertAt, 0, card);
+  if (toZone === 'fearEarned') {
+    const tier = sourceFearTier || earnedFearTier || state.terrorLevel;
+    state.earnedFearTiers.splice(insertAt, 0, tier);
+  }
 
   // Cards moved into a discard pile are face-up from then on; tag them
   // peeked so a later move back into the deck still shows them revealed.
