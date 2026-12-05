@@ -151,31 +151,36 @@
 
         </div><!-- /feb-row -->
 
-        <!-- invader board -->
-        <div class="panel" id="invaderPanel" role="group" aria-label="Invaders">
-          <div class="invader-board-inner">
-            <!-- discard track (left) -->
-            <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
-            <!-- card slots (centre) -->
+        <!-- invader board: discard pips | sub-phase stepper panel | deck pips -->
+        <div class="invader-row">
+          <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
+          <div class="panel" id="invaderPanel" role="group" aria-label="Invaders">
             <div class="invader-slots">
               <div class="invader-slot ravage">
-                <span class="slot-name ico ico-strife" role="img" aria-label="Ravage" title="Ravage"></span>
+                <div class="slot-marker">
+                  <div class="step-connector"></div>
+                  <div class="step-marker" role="img" aria-label="Ravage" title="Ravage"><span class="ico ico-strife"></span></div>
+                </div>
                 <div id="ravageSlot"></div>
               </div>
               <div class="invader-slot build">
-                <span class="slot-name ico ico-town" role="img" aria-label="Build" title="Build"></span>
+                <div class="slot-marker">
+                  <div class="step-connector"></div>
+                  <div class="step-marker" role="img" aria-label="Build" title="Build"><span class="ico ico-town"></span></div>
+                </div>
                 <div id="buildSlot"></div>
               </div>
               <div class="invader-slot explore">
-                <span class="slot-name ico ico-explorer" role="img" aria-label="Explore" title="Explore"></span>
+                <div class="slot-marker">
+                  <div class="step-connector"></div>
+                  <div class="step-marker" role="img" aria-label="Explore" title="Explore"><span class="ico ico-explorer"></span></div>
+                </div>
                 <div id="exploreSlot"></div>
               </div>
             </div>
-            <!-- deck track (right) -->
-            <div class="invader-pip-track" id="invaderDeckTrack" aria-label="Invader deck"></div>
           </div>
-
-      </div>
+          <div class="invader-pip-track" id="invaderDeckTrack" aria-label="Invader deck"></div>
+        </div>
       <!-- adversary extra loss condition -->
       <div class="panel" id="adversaryLossPanel" style="display:none;">
         <div class="panel-header adv-loss-header">

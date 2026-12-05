@@ -1042,14 +1042,15 @@ function renderInvaderBoard(){
   const subPhase = state.invaderSubPhase;
   const subOrder = ['ravage', 'build', 'explore'];
   ['ravage', 'build', 'explore'].forEach(slot => {
-    const nameEl = document.querySelector(`.invader-slot.${slot} .slot-name`);
-    if(!nameEl) return;
-    nameEl.classList.remove('slot-active', 'slot-done');
+    const slotEl = document.querySelector(`.invader-slot.${slot}`);
+    if(!slotEl) return;
+    // same state classes as the phase stepper: current / done
+    slotEl.classList.remove('current', 'done');
     if(isInvaderPhase && subPhase){
       const slotIdx = subOrder.indexOf(slot);
       const activeIdx = subOrder.indexOf(subPhase);
-      if(slotIdx === activeIdx) nameEl.classList.add('slot-active');
-      else if(slotIdx < activeIdx) nameEl.classList.add('slot-done');
+      if(slotIdx === activeIdx) slotEl.classList.add('current');
+      else if(slotIdx < activeIdx) slotEl.classList.add('done');
     }
   });
 
