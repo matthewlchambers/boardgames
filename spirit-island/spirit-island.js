@@ -26,10 +26,10 @@ function adversaryLevelConfig(adversaryIndex, levelIndex){
 }
 
 const PHASES = [
-  { key: 'blight',  label: 'Blight' },
-  { key: 'event',   label: 'Event' },
-  { key: 'fear',    label: 'Fear' },
-  { key: 'invader', label: 'Invader' },
+  { key: 'blight',  label: 'Blight',  icon: 'ico-blight' },
+  { key: 'event',   label: 'Event',   icon: 'ico-beasts' },
+  { key: 'fear',    label: 'Fear',    icon: 'ico-fear' },
+  { key: 'invader', label: 'Invader', icon: 'ico-city' },
   { key: 'end',     label: 'End' }
 ];
 
@@ -1022,9 +1022,11 @@ function renderStepper(){
     if(!isEndPhase && state.phaseComplete[p.key]) cls += ' done';
     // During end phase, no step is highlighted (neutral)
     if(!isEndPhase && i === state.phaseIndex) cls += ' current';
-    const label = p.label;
     div.className = cls;
-    div.innerHTML = `<div class="step-connector"></div><div class="step-dot"></div><div class="step-label">${label}</div>`;
+    div.setAttribute('role', 'img');
+    div.setAttribute('aria-label', p.label);
+    div.title = p.label;
+    div.innerHTML = `<div class="step-connector"></div><div class="step-marker"><span class="ico ${p.icon}"></span></div>`;
     div.id = `step-${p.label.toLowerCase()}`;
     stepper.appendChild(div);
   });

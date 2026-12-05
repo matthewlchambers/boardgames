@@ -374,31 +374,23 @@ select#adversarySelect:hover{
 }
 .step.done{ opacity:1; }
 .step.current{ opacity:1; }
-.step-dot{
-  width:11px; height:11px;
-  border-radius:50%;
-  background: var(--line);
-  border:2px solid var(--line);
+.step{ --marker-h: 30px; --step-pad: 6px; color: var(--ink-faint); }
+.step.done{ color: var(--good); }
+.step.current{ color: var(--accent); }
+.step-marker{
+  position:relative;
   z-index:1;
+  width:40px;
+  height: var(--marker-h);
+  transition: transform 0.15s ease;
 }
-.step.done .step-dot{ background: var(--good); border-color: var(--good); }
-.step.current .step-dot{
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-dim);
-}
-.step-label{
-  font-size:16px;
-  text-transform:uppercase;
-  letter-spacing:0.06em;
-  color: var(--ink-dim);
-  text-align:center;
-  font-weight:500;
-}
-.step.current .step-label{ color: var(--accent); font-weight:700; }
+.step-marker .ico{ width:100%; height:100%; }
+.step.current .step-marker{ transform: scale(1.12); }
 .step-connector{
   position:absolute;
-  top:11px; left:-50%; right:50%;
+  /* runs between marker centres, stopping short of each icon */
+  top: calc(var(--step-pad) + var(--marker-h) / 2 - 1px);
+  left: calc(-50% + 26px); right: calc(50% + 26px);
   height:2px;
   background: var(--line);
   z-index:0;
@@ -467,26 +459,27 @@ select#adversarySelect:hover{
 /* ---------- compact invader slots ---------- */
 .invader-slots{
   display:grid;
-  grid-template-columns: repeat(3,1fr);
-  gap:4px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap:6px;
 }
 .invader-slot{
   display:flex;
-  flex-direction:column;
+  flex-direction:row;
   align-items:center;
-  gap:4px;
+  justify-content:flex-start;
+  gap:14px;
+  padding:2px 10px;
+  border-radius:10px;
 }
+.invader-slot:has(.slot-name.slot-active){ background: rgba(37,137,168,0.14); }
+.invader-slot .terrain-square{ margin:0; }
 .slot-name{
-  font-family: var(--font-heading);
-  font-size:15px;
-  text-transform:uppercase;
-  letter-spacing:0.12em;
-  font-weight:700;
+  width:64px;
+  height:40px;
+  flex:none;
+  color: var(--ink-faint);
 }
-.invader-slot.ravage .slot-name{ color: var(--ink-faint); }
-.invader-slot.build .slot-name{ color: var(--ink-faint); }
-.invader-slot.explore .slot-name{ color: var(--ink-faint); }
-
 /* Stacked cards within a single Ravage/Build slot */
 .slot-stack{
   position: relative;
@@ -972,8 +965,8 @@ select#adversarySelect:hover{
   display: grid;
   grid-template-columns: 28px 1fr 28px;
   gap: 4px;
-  align-items: start;
-  height: 190px;
+  align-items: stretch;
+  --slot-card: 64px;
 }
 .invader-pip-track{
   display: flex;
@@ -1254,9 +1247,9 @@ select#adversarySelect:hover{
 }
 @keyframes sheet-up{ from{ transform: translateY(100%); } to{ transform:none; } }
 @keyframes counter-bump{ 0%{ transform:scale(1); } 40%{ transform:scale(1.25); } 100%{ transform:scale(1); } }
-@keyframes dot-pulse{
-  0%,100%{ box-shadow: 0 0 0 4px var(--accent-dim); }
-  50%{ box-shadow: 0 0 0 8px rgba(207,230,236,0); }
+@keyframes marker-pulse{
+  0%,100%{ filter: drop-shadow(0 0 2px var(--accent-dim)) drop-shadow(0 0 4px var(--accent-dim)); }
+  50%{ filter: drop-shadow(0 0 0 transparent); }
 }
 @keyframes panel-pulse{
   0%,100%{ box-shadow: 0 0 0 1px var(--accent); }
@@ -1270,7 +1263,7 @@ select#adversarySelect:hover{
 #fearPoolNum, #bpcNum{ display:inline-block; }
 .bump{ animation: counter-bump 0.28s ease-out; }
 
-.step.current .step-dot{ animation: dot-pulse 1.8s ease-in-out infinite; }
+.step.current .step-marker{ animation: marker-pulse 1.8s ease-in-out infinite; }
 .invader-panel-active{ animation: panel-pulse 2s ease-in-out infinite; }
 
 
@@ -1389,13 +1382,14 @@ select#adversarySelect:hover{
   --minor: 6px;
   position: relative;
   margin: 0 auto;
-  width:  calc(var(--slot-card, 72px) + var(--minor) * (var(--n, 1) - 1));
-  height: calc(var(--slot-card, 72px) + var(--major) * (var(--n, 1) - 1));
+  margin: 0;
+  width:  calc(var(--slot-card, 72px) + var(--major) * (var(--n, 1) - 1));
+  height: calc(var(--slot-card, 72px) + var(--minor) * (var(--n, 1) - 1));
 }
 .slot-stack-item{
   position: absolute;
-  top:  calc(var(--i, 0) * var(--major));
-  left: calc(var(--i, 0) * var(--minor));
+  top:  calc(var(--i, 0) * var(--minor));
+  left: calc(var(--i, 0) * var(--major));
   z-index: var(--i, 0);
 }
 
@@ -1442,46 +1436,56 @@ select#adversarySelect:hover{
     min-height: 100dvh;
   }
 
-  /* game screen becomes a grid: header row, optional loss banner, board */
+  /* game screen becomes a grid: optional loss banner on top; below it a
+     narrow left rail (vertical phase stepper, then the control buttons)
+     and the board on the right */
   .game-screen.visible{
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr;
     grid-template-rows: auto auto minmax(0, 1fr);
-    column-gap: 20px;
+    column-gap: 14px;
     row-gap: 0;
     height: calc(100vh - var(--pad-t) - var(--pad-b));
     height: calc(100dvh - var(--pad-t) - var(--pad-b));
   }
   .topbar{ display: contents; }
-  .topbar h1{
-    grid-row: 1; grid-column: 1;
-    align-self: center;
-    margin: 0 0 12px;
-    font-size: 22px;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-  }
+  .topbar h1{ display: none; }
+  #lossBanner{ grid-row: 1; grid-column: 1 / -1; margin: 0 0 12px; }
   #stepperPanel{
-    grid-row: 1; grid-column: 2;
-    /* height: 68px; */
-    /* margin: 0 0 12px; */
-    padding-top: 8px;
+    grid-row: 2; grid-column: 1;
+    align-self: start;
+    margin: 0 0 12px;
+    padding: 4px 6px;
   }
   .topbar-actions{
-    grid-row: 1; grid-column: 3;
-    align-self: center;
-    margin: 0 0 12px;
+    grid-row: 3; grid-column: 1;
+    align-self: start;
+    justify-self: center;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
   }
-  .btn-ghost{ height: 44px; min-width: 44px; }
-  #lossBanner{ grid-row: 2; grid-column: 1 / -1; margin: 0 0 12px; }
+  .btn-ghost{ height: clamp(36px, 10.5vh, 44px); min-width: clamp(36px, 10.5vh, 44px); }
 
-  .step{ padding: 4px 2px; gap: 3px; }
-  .step-connector{ top: 9px; }
-  .step-label{ font-size: 18px; }
+  /* vertical stepper */
+  .stepper{ flex-direction: column; }
+  .step{
+    --marker-h: clamp(24px, 6.5vh, 32px);
+    --step-pad: clamp(6px, 2vh, 10px);
+    flex: none;
+    padding: var(--step-pad) 2px;
+  }
+  .step-connector{
+    top: calc(3px - var(--step-pad));
+    left: 50%; right: auto;
+    width: 2px;
+    height: calc(2 * (var(--step-pad) - 3px));
+    margin-left: -1px;
+  }
 
   /* board: left column (blight / loss / fear) and right column (invaders) */
   .layout{
-    grid-row: 3; grid-column: 1 / -1;
+    grid-row: 2 / 4; grid-column: 2;
     min-height: 0;
     grid-template-columns: 2fr 3fr;
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1515,6 +1519,7 @@ select#adversarySelect:hover{
     padding: 8px 12px;
   }
   #blightPanel .panel-header, #fearPanel .panel-header{
+    display: flex;
     justify-content: space-between;
     margin-bottom: 4px;
   }
@@ -1528,50 +1533,77 @@ select#adversarySelect:hover{
   .fpc-count, .bpc-count{ font-size: clamp(44px, 10vh, 62px); }
   .fpc-terror, .bpc-status{ font-size: 16px; }
 
-  /* invader board: three rows (ravage / build / explore), then discard and deck columns */
+  /* invader board: discard column | ravage / build / explore rows | deck column */
   #invaderPanel{ display: flex; flex-direction: column; padding: 12px 14px; }
   .invader-board-inner{
     --slot-card: clamp(48px, 28vh - 49px, 112px);
     flex: 1;
     height: auto;
     min-height: 0;
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
     gap: 10px;
-    align-items: stretch;
   }
-  .invader-slots{
-    grid-column: 1; grid-row: 1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .invader-slot{
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 18px;
-    padding: 2px 14px;
-    border-radius: 10px;
-  }
-  .invader-slot:has(.slot-name.slot-active){ background: rgba(37,137,168,0.14); }
-  .slot-name{ width: 92px; flex: none; font-size: 16px; text-align: left; }
-  .invader-slot .terrain-square{ margin: 0; }
-  .slot-stack{
-    margin: 0;
-    width:  calc(var(--slot-card, 72px) + var(--major) * (var(--n, 1) - 1));
-    height: calc(var(--slot-card, 72px) + var(--minor) * (var(--n, 1) - 1));
-  }
-  .slot-stack-item{
-    top:  calc(var(--i, 0) * var(--minor));
-    left: calc(var(--i, 0) * var(--major));
-  }
+  .invader-slots{ grid-column: 2; grid-row: 1; }
+  .slot-name{ width: 92px; height: clamp(32px, calc(var(--slot-card, 72px) * 0.6), 56px); }
 
-  /* discard (left of deck), then deck; bigger pips */
-  #invaderDiscardTrack{ grid-column: 2; grid-row: 1; }
+  /* discard (left of slots) and deck (right); bigger pips */
+  #invaderDiscardTrack{ grid-column: 1; grid-row: 1; }
   #invaderDeckTrack{ grid-column: 3; grid-row: 1; }
   .invader-pip-track{ gap: 4px; }
   .inv-pip{ width: 40px; }
   .inv-pip-deck, .inv-pip-discard{ height: clamp(14px, 3.6vh, 24px); }
   .inv-pip-stage{ font-size: 16px; }
   .inv-pip-reminder{ width: 12px; height: 12px; }
+}
+
+
+/* ====================================================================
+   ICONS (single-colour SVGs used as masks, so they take currentColor)
+   ==================================================================== */
+.ico{
+  display:block;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;          mask-repeat: no-repeat;
+  -webkit-mask-position: center;           mask-position: center;
+  -webkit-mask-size: contain;              mask-size: contain;
+}
+.ico-blight  { -webkit-mask-image: url("./icons/Blight.svg");   mask-image: url("./icons/Blight.svg"); }
+.ico-beasts  { -webkit-mask-image: url("./icons/Beasts.svg");   mask-image: url("./icons/Beasts.svg"); }
+.ico-fear    { -webkit-mask-image: url("./icons/Fear.svg");     mask-image: url("./icons/Fear.svg"); }
+.ico-city    { -webkit-mask-image: url("./icons/City.svg");     mask-image: url("./icons/City.svg"); }
+.ico-strife  { -webkit-mask-image: url("./icons/Strife.svg");   mask-image: url("./icons/Strife.svg"); }
+.ico-town    { -webkit-mask-image: url("./icons/Town.svg");     mask-image: url("./icons/Town.svg"); }
+.ico-explorer{ -webkit-mask-image: url("./icons/Explorer.svg"); mask-image: url("./icons/Explorer.svg"); }
+
+/* ---------- panel watermarks (blight, fear) ---------- */
+#blightPanel, #fearPanel{
+  position: relative;
+  isolation: isolate;       /* keeps the z-index:-1 watermark inside the panel */
+}
+#blightPanel::before, #fearPanel::before{
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.16;
+  -webkit-mask-repeat: no-repeat;  mask-repeat: no-repeat;
+  -webkit-mask-position: center;   mask-position: center;
+  -webkit-mask-size: contain;      mask-size: contain;
+}
+#blightPanel::before{
+  background-color: var(--blight-accent);
+  transition: background-color 0.3s ease;
+  -webkit-mask-image: url("./icons/Blight.svg"); mask-image: url("./icons/Blight.svg");
+}
+#fearPanel::before{
+  background-color: var(--fear-accent);
+  transition: background-color 0.3s ease;
+  -webkit-mask-image: url("./icons/Fear.svg");   mask-image: url("./icons/Fear.svg");
+}
+
+/* blight/fear headers now only hold the +/- buttons, which are landscape-only;
+   in portrait the header is empty, so drop it (landscape sets it to flex above) */
+@media (orientation: portrait){
+  #blightPanel .panel-header, #fearPanel .panel-header{ display: none; }
 }

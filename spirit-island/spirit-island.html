@@ -96,10 +96,9 @@
         <div class="feb-row" id="febRow">
 
           <!-- blight -->
-          <div class="panel" id="blightPanel">
+          <div class="panel" id="blightPanel" role="group" aria-label="Blight">
             <div class="panel-header">
               <button type="button" class="adj-btn" id="blightPlusBtn" aria-label="Return blight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-              <h2>Blight</h2>
               <button type="button" class="adj-btn" id="blightMinusBtn" aria-label="Place blight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
             <div class="blight-pip-widget" id="blightWidget">
@@ -125,10 +124,9 @@
           </div> -->
 
           <!-- fear -->
-          <div class="panel" id="fearPanel">
+          <div class="panel" id="fearPanel" role="group" aria-label="Fear">
             <div class="panel-header">
               <button type="button" class="adj-btn" id="fearPlusBtn" aria-label="Add fear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-              <h2>Fear</h2>
               <button type="button" class="adj-btn" id="fearMinusBtn" aria-label="Remove fear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             </div>
             <div class="fear-pip-widget" id="fearWidget">
@@ -154,25 +152,22 @@
         </div><!-- /feb-row -->
 
         <!-- invader board -->
-        <div class="panel" id="invaderPanel">
-          <div class="panel-header">
-            <h2>Invaders</h2>
-          </div>
+        <div class="panel" id="invaderPanel" role="group" aria-label="Invaders">
           <div class="invader-board-inner">
             <!-- discard track (left) -->
             <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
             <!-- card slots (centre) -->
             <div class="invader-slots">
               <div class="invader-slot ravage">
-                <span class="slot-name">Ravage</span>
+                <span class="slot-name ico ico-strife" role="img" aria-label="Ravage" title="Ravage"></span>
                 <div id="ravageSlot"></div>
               </div>
               <div class="invader-slot build">
-                <span class="slot-name">Build</span>
+                <span class="slot-name ico ico-town" role="img" aria-label="Build" title="Build"></span>
                 <div id="buildSlot"></div>
               </div>
               <div class="invader-slot explore">
-                <span class="slot-name">Explore</span>
+                <span class="slot-name ico ico-explorer" role="img" aria-label="Explore" title="Explore"></span>
                 <div id="exploreSlot"></div>
               </div>
             </div>
