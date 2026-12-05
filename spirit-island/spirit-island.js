@@ -2487,9 +2487,14 @@ function wireGameScreen(){
   window.addEventListener('orientationchange', redrawBoard);
 
   // --- Fear panel ---
-  // Tap above or on the counter adds fear; tapping below it removes fear.
+  // Portrait taps add fear; landscape taps above/on the counter add fear and
+  // taps below it remove fear.
   const fearWidget = el('fearWidget');
   fearWidget.addEventListener('click', (event) => {
+    if(!window.matchMedia('(orientation: landscape)').matches){
+      adjustFear(1);
+      return;
+    }
     const counterBottom = fearWidget.querySelector('.fpc-count').getBoundingClientRect().bottom;
     adjustFear(event.clientY <= counterBottom ? 1 : -1);
   });
