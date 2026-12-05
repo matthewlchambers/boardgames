@@ -124,7 +124,7 @@ input,select{
   gap:8px;
   margin-bottom:10px;
   padding-bottom:10px;
-  border-bottom:1px solid rgba(150,205,225,0.22);
+  /* border-bottom:1px solid rgba(150,205,225,0.22); */
 }
 .topbar h1{
   color: var(--panel);
@@ -928,9 +928,6 @@ select#adversarySelect:hover{
 .feb-row .panel{
   padding:7px 8px;
 }
-.feb-row .panel .panel-header{
-  margin-bottom:4px;
-}
 /* ---- invader panel active state during invader phase ---- */
 .invader-panel-active{
   border-color: var(--accent) !important;
@@ -1375,27 +1372,6 @@ select#adversarySelect:hover{
 }
 
 /* ====================================================================
-   +/- BUTTONS (shown in landscape only; swipe/scroll/tap still work)
-   ==================================================================== */
-.adj-btn{
-  display: none;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel-raised);
-  color: var(--ink);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.adj-btn svg{ width: 22px; height: 22px; }
-.adj-btn:active{ transform: scale(0.94); background: var(--line); }
-
-/* ====================================================================
    PORTRAIT: a little more room at the top (iPhone blurs the very top)
    ==================================================================== */
 @media (orientation: portrait){
@@ -1418,39 +1394,47 @@ select#adversarySelect:hover{
   }
 
   /* game screen becomes a grid: optional loss banner on top; below it a
-     narrow left rail (vertical phase stepper, then the control buttons)
-     and the board on the right */
+     narrow left rail and the board on the right */
   .game-screen.visible{
     display: grid;
     --btn-size: clamp(36px, 10.5vh, 44px);
     --btn-gutter: calc(var(--btn-size) + 10px);   /* viewer-button column left of the stepper */
     --rail-w: calc(var(--btn-gutter) + clamp(76px, 11vw, 110px));
     grid-template-columns: var(--rail-w) 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     column-gap: 14px;
     row-gap: 0;
     height: calc(100vh - var(--pad-t) - var(--pad-b));
     height: calc(100dvh - var(--pad-t) - var(--pad-b));
   }
   .topbar{ display: contents; }
-  .topbar h1{ display: none; }
-  #lossBanner{ grid-row: 1; grid-column: 1 / -1; margin: 0 0 12px; }
-  /* left rail: stepper fills the height, buttons sit at the bottom */
-  #stepperPanel{
+  .topbar h1{
+    display: block;
     grid-row: 2; grid-column: 1;
-    display: flex;
-    flex-direction: column;
-    margin: 0 0 12px var(--btn-gutter);
-    padding: 8px 6px;
+    align-self: end;
+    margin: 0 0 6px;
+    font-size: clamp(24px, 2.5vh, 20px);
+    line-height: 1;
+    text-align: center;
+    white-space: normal;
   }
+  #lossBanner{ grid-row: 1; grid-column: 1 / -1; margin: 0 0 12px; }
+  /* title and controls sit above the stepper in the left rail */
   .topbar-actions{
     grid-row: 3; grid-column: 1;
-    align-self: end;
-    justify-self: stretch;
-    flex-direction: column;
+    align-self: start;
+    justify-self: center;
+    flex-direction: row;
     gap: 6px;
-    margin: 0;
-    padding-left: var(--btn-gutter);              /* centre under the stepper panel */
+    margin-bottom: 6px;
+  }
+  /* stepper fills the remaining height and sits at the bottom of the rail */
+  #stepperPanel{
+    grid-row: 4; grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 0px var(--btn-gutter);
+    padding: 8px 6px;
   }
   .btn-ghost{ height: var(--btn-size); min-width: var(--btn-size); }
   /* viewer buttons: left gutter, centred on each step's icon */
@@ -1479,7 +1463,7 @@ select#adversarySelect:hover{
 
   /* board: left column (blight / loss / fear) and right column (invaders) */
   .layout{
-    grid-row: 2 / 4; grid-column: 2;
+    grid-row: 2 / 5; grid-column: 2;
     min-height: 0;
     grid-template-columns: 2fr 3fr;
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1506,18 +1490,12 @@ select#adversarySelect:hover{
 
   .adv-loss-text{ font-size: 16px; }
 
-  /* blight + fear: title row with + on the left and - on the right */
+  /* blight and fear counters fill their panels */
   #blightPanel, #fearPanel{
     display: flex;
     flex-direction: column;
     padding: 8px 12px;
   }
-  #blightPanel .panel-header, #fearPanel .panel-header{
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
-  .adj-btn{ display: flex; }
   .blight-pip-widget, .fear-pip-widget{
     flex: 1;
     min-height: 0;
@@ -1596,13 +1574,6 @@ select#adversarySelect:hover{
   transition: background-color 0.3s ease;
   -webkit-mask-image: url("./icons/Fear.svg");   mask-image: url("./icons/Fear.svg");
 }
-
-/* blight/fear headers now only hold the +/- buttons, which are landscape-only;
-   in portrait the header is empty, so drop it (landscape sets it to flex above) */
-@media (orientation: portrait){
-  #blightPanel .panel-header, #fearPanel .panel-header{ display: none; }
-}
-
 
 /* ---------- per-phase viewer buttons ----------
    Each lives inside its .step (so it stays aligned with that phase's icon)

@@ -969,7 +969,6 @@ function el(id){ return document.getElementById(id); }
 
 function renderAll(){
   if(!state) return;
-  renderTopbar();
   renderLossBanner();
   renderStepper();
   renderInvaderBoard();
@@ -1002,13 +1001,6 @@ function renderLossBanner(){
   } else {
     banner.style.display = 'none';
   }
-}
-
-function renderTopbar(){
-  const adversary = getAdversary(state.adversaryIndex);
-  const levelKeys = Object.keys(adversary.levels || {});
-  const lvlLabel = levelKeys.length > 1 ? ` · Level ${state.adversaryLevel || 0}` : '';
-  el('topbarSub').textContent = `— ${state.playerCount} player${state.playerCount>1?'s':''} · ${adversary.name}${lvlLabel} · Round ${state.roundNumber}`;
 }
 
 function renderStepper(){
@@ -2460,12 +2452,6 @@ function addSwipeHandler(element, onUp, onDown){
 function wireGameScreen(){
   el('stepperPanel').addEventListener('click', advancePhase);
 
-  // --- +/- buttons (visible in landscape; tap/swipe/scroll keep working) ---
-  el('fearPlusBtn').addEventListener('click', () => adjustFear(1));
-  el('fearMinusBtn').addEventListener('click', () => adjustFear(-1));
-  el('blightPlusBtn').addEventListener('click', () => adjustBlight(1));   // return blight
-  el('blightMinusBtn').addEventListener('click', () => adjustBlight(-1)); // place blight
-
   // Card hex outlines are measured in px at render time, so redraw the board
   // when the orientation or window size changes the card size.
   let boardResizeTimer = null;
@@ -2477,22 +2463,39 @@ function wireGameScreen(){
   window.addEventListener('orientationchange', redrawBoard);
 
   // --- Fear panel ---
-  // Tap: increment (but not when tapping subtract bar)
-  el('fearWidget').addEventListener('click', () => adjustFear(1));
+  // Tap above or on the counter adds fear; tapping below it removes fear.
+  const fearWidget = el('fearWidget');
+  fearWidget.addEventListener('click', (event) => {
+    const counterBottom = fearWidget.querySelector('.fpc-count').getBoundingClientRect().bottom;
+    adjustFear(event.clientY <= counterBottom ? 1 : -1);
+  });
+  fearWidget.addEventListener('keydown', (event) => {
+    if(event.key === 'ArrowUp') adjustFear(1);
+    else if(event.key === 'ArrowDown') adjustFear(-1);
+    else return;
+    event.preventDefault();
+  });
   // Swipe up = +1, down = -1
-  addSwipeHandler(el('fearWidget'), () => adjustFear(1), () => adjustFear(-1));
+  addSwipeHandler(fearWidget, () => adjustFear(1), () => adjustFear(-1));
 
   // --- Blight panel ---
-  // Tap: decrement (place blight)
-  el('blightWidget').addEventListener('click', () => adjustBlight(-1));
+  // Tap above the counter returns blight; tapping on or below it places blight.
+  const blightWidget = el('blightWidget');
+  blightWidget.addEventListener('click', (event) => {
+    const counterTop = blightWidget.querySelector('.bpc-count').getBoundingClientRect().top;
+    adjustBlight(event.clientY < counterTop ? 1 : -1);
+  });
+  blightWidget.addEventListener('keydown', (event) => {
+    if(event.key === 'ArrowUp') adjustBlight(1);
+    else if(event.key === 'ArrowDown') adjustBlight(-1);
+    else return;
+    event.preventDefault();
+  });
   // Swipe up = +1 (return blight), down = -1 (place blight)
-  addSwipeHandler(el('blightWidget'), () => adjustBlight(1), () => adjustBlight(-1));
+  addSwipeHandler(blightWidget, () => adjustBlight(1), () => adjustBlight(-1));
 
   // --- Invader panel ---
-  // Tap anywhere on the invader panel during invader phase advances sub-phase
-  el('invaderPanel').addEventListener('click', () => {
-    advanceInvaderSubPhase();
-  });
+  el('invaderPanel').addEventListener('click', advancePhase);
 
   // --- Modal closing (clicking outside) ---
   ['fearModalOverlay', 'eventModalOverlay', 'blightModalOverlay', 'fearInfoModalOverlay', 'blightInfoModalOverlay', 'setupExploreModalOverlay', 'escalationModalOverlay', 'reminderModalOverlay', 'eventDeckViewerOverlay', 'invaderDeckViewerOverlay', 'helpModalOverlay'].forEach(id => {
@@ -2605,4 +2608,3 @@ loadAppData().catch(error => {
   loadError.textContent = `Could not load spirit-island-data.json: ${error.message} Open this page through a web server (not file://) and ensure the JSON file is beside it.`;
   loadError.hidden = false;
 });
-
