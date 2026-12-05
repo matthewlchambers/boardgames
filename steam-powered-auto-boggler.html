@@ -75,6 +75,7 @@ header p{margin:calc(.4 * var(--vh)) 0 0;font-size:calc(2 * var(--vh));color:var
 .btn:active{transform:translateY(calc(.4 * var(--vh)))}
 .btn:disabled{opacity:.4;cursor:default}
 .panel{display:flex;flex-direction:column;gap:calc(1.4 * var(--vh));padding:calc(1.8 * var(--vh)) calc(2.2 * var(--vh));border-radius:calc(1.4 * var(--vh));border:calc(.3 * var(--vh)) solid var(--brass-lo);background:rgba(0,0,0,.32)}
+.settings-sliders{display:flex;flex-direction:column;gap:calc(1.4 * var(--vh))}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(2.5 * var(--vh))}
 .lbl b{font-weight:400;color:var(--aether);font-size:calc(2.8 * var(--vh))}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:calc(5.4 * var(--vh));margin:0;background:transparent;cursor:pointer}
@@ -104,13 +105,20 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
 .hint{margin-top:calc(.8 * var(--vh));font-size:calc(1.9 * var(--vh));color:var(--brass)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:portrait){
   :root{--board:min(calc(100vw - 2 * var(--pad)), calc(58 * var(--vh)));padding-top:0}
   body{padding-top:max(env(safe-area-inset-top,0px),calc(7 * var(--vh)))}
   .app{flex-direction:column;justify-content:flex-start}.side{flex:none;width:100%}
   .clock-controls{flex-direction:row;align-items:center}
-  .clock{flex:1;min-width:0}
+  .clock{flex:1;min-width:0;max-height:100vh;max-width:100%;overflow:hidden;visibility:visible;
+    transition:flex-basis .3s ease,max-height .3s ease,max-width .3s ease,padding .3s ease,border-width .3s ease,opacity .2s ease,transform .3s ease,visibility 0s}
+  body[data-state=idle] .clock{flex:0 0 0;max-height:0;max-width:0;padding:0;border-width:0;opacity:0;transform:scale(.98);pointer-events:none;visibility:hidden;
+    transition:flex-basis .3s ease,max-height .3s ease,max-width .3s ease,padding .3s ease,border-width .3s ease,opacity .2s ease,transform .3s ease,visibility 0s linear .3s}
+  .settings-sliders{max-height:35vh;overflow:hidden;opacity:1;transform:translateY(0);visibility:visible;
+    transition:max-height .3s ease,opacity .2s ease,transform .3s ease,visibility 0s}
+  body:not([data-state=idle]) .settings-sliders{max-height:0;opacity:0;transform:translateY(-.4rem);pointer-events:none;visibility:hidden;
+    transition:max-height .3s ease,opacity .2s ease,transform .3s ease,visibility 0s linear .3s}
   .btns{flex:none}
 }
 </style>
@@ -143,15 +151,17 @@ input[type=range]:disabled::-moz-range-thumb{animation:none}
     </div>
 
     <section class="panel">
-      <div>
-        <div class="lbl"><span>Grid size</span><b id="gridVal">4 × 4</b></div>
-        <input type="range" id="gridSel" min="0" max="2" step="1" value="0" aria-label="Grid size">
-        <div class="ticks" id="gridTicks"><span>4</span><span>5</span><span>6</span></div>
-      </div>
-      <div>
-        <div class="lbl"><span>Timer</span><b id="timeVal">3 min</b></div>
-        <input type="range" id="timeSel" min="0" max="2" step="1" value="0" aria-label="Timer length">
-        <div class="ticks" id="timeTicks"><span>3</span><span>3½</span><span>4</span></div>
+      <div class="settings-sliders">
+        <div>
+          <div class="lbl"><span>Grid size</span><b id="gridVal">4 × 4</b></div>
+          <input type="range" id="gridSel" min="0" max="2" step="1" value="0" aria-label="Grid size">
+          <div class="ticks" id="gridTicks"><span>4</span><span>5</span><span>6</span></div>
+        </div>
+        <div>
+          <div class="lbl"><span>Timer</span><b id="timeVal">3 min</b></div>
+          <input type="range" id="timeSel" min="0" max="2" step="1" value="0" aria-label="Timer length">
+          <div class="ticks" id="timeTicks"><span>3</span><span>3½</span><span>4</span></div>
+        </div>
       </div>
       <div>
         <div class="lbl"><span>Game key</span></div>
