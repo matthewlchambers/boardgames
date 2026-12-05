@@ -18,36 +18,42 @@
   <div class="setup-screen" id="setupScreen">
     <h2>Spirit Island<br>Invader Board</h2>
 
-    <div class="field-group">
-      <label class="field-label" for="playerCountSlider">Player count <span class="field-value" id="playerCountValue">1</span></label>
-      <div class="slider-wrap" id="playerCountRow">
-        <input type="range" class="slider" id="playerCountSlider" min="1" max="6" step="1" value="1">
-        <div class="slider-ticks" id="playerCountTicks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
-      </div>
-    </div>
+    <div class="setup-columns">
+      <div class="setup-column">
+        <div class="field-group">
+          <label class="field-label" for="playerCountSlider">Player count <span class="field-value" id="playerCountValue">1</span></label>
+          <div class="slider-wrap" id="playerCountRow">
+            <input type="range" class="slider" id="playerCountSlider" min="1" max="6" step="1" value="1">
+            <div class="slider-ticks" id="playerCountTicks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+          </div>
+        </div>
 
-    <div class="field-group">
-      <label class="field-label">Modules</label>
-      <div class="toggle-row">
-        <div class="toggle-label">Blight Cards</div>
-        <button class="switch on" id="toggleBlightCard" aria-pressed="false" aria-label="Toggle Blight Cards module"></button>
+        <div class="field-group">
+          <label class="field-label">Modules</label>
+          <div class="toggle-row">
+            <div class="toggle-label">Blight Cards</div>
+            <button class="switch on" id="toggleBlightCard" aria-pressed="false" aria-label="Toggle Blight Cards module"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Events</div>
+            <button class="switch on" id="toggleEvents" aria-pressed="false" aria-label="Toggle Events module"></button>
+          </div>
+        </div>
       </div>
-      <div class="toggle-row">
-        <div class="toggle-label">Events</div>
-        <button class="switch on" id="toggleEvents" aria-pressed="false" aria-label="Toggle Events module"></button>
-      </div>
-    </div>
 
-    <div class="field-group">
-      <label class="field-label">Adversary</label>
-      <select id="adversarySelect"></select>
-    </div>
+      <div class="setup-column">
+        <div class="field-group">
+          <label class="field-label">Adversary</label>
+          <select id="adversarySelect"></select>
+        </div>
 
-    <div class="field-group" id="adversaryLevelGroup" style="display:none;">
-      <label class="field-label" for="adversaryLevelSlider">Adversary Level <span class="field-value" id="adversaryLevelValue">0</span></label>
-      <div class="slider-wrap" id="adversaryLevelRow">
-        <input type="range" class="slider" id="adversaryLevelSlider" min="0" max="1" step="1" value="0">
-        <div class="slider-ticks" id="adversaryLevelTicks"></div>
+        <div class="field-group" id="adversaryLevelGroup" style="display:none;">
+          <label class="field-label" for="adversaryLevelSlider">Adversary Level <span class="field-value" id="adversaryLevelValue">0</span></label>
+          <div class="slider-wrap" id="adversaryLevelRow">
+            <input type="range" class="slider" id="adversaryLevelSlider" min="0" max="1" step="1" value="0">
+            <div class="slider-ticks" id="adversaryLevelTicks"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -319,10 +325,14 @@
 
 <!-- ============================== SETUP EXPLORE MODAL ============================== -->
 <div class="modal-overlay" id="setupExploreModalOverlay">
-  <div class="modal" id="setupExploreModalBox" style="cursor: pointer; text-align: center; max-width: 185px;">
-    <div class="fc-effect-row is-active" style="flex-direction: column; align-items: center; padding: 24px;">
-      <div class="fc-effect-level" style="color: var(--accent); font-size: 12px; margin-bottom: 12px; letter-spacing: 0.15em;">INITIAL<br>EXPLORE</div>
-      <div id="setupExploreCardDisplay" style="margin-bottom: 16px;"></div>
+  <div class="modal setup-explore-modal" id="setupExploreModalBox" style="cursor: pointer; text-align: center;">
+    <div class="fc-effect-row is-active setup-explore-row">
+      <div class="invader-slot explore current setup-explore-slot">
+        <div class="slot-marker">
+          <div class="step-marker" role="img" aria-label="Explore" title="Explore"><span class="ico ico-explorer"></span></div>
+        </div>
+        <div id="setupExploreCardDisplay"></div>
+      </div>
     </div>
   </div>
 </div>

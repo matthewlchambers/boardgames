@@ -428,23 +428,7 @@ function showSetupExploreModal(card) {
   if (!card) {
     display.innerHTML = '';
   } else {
-    const terrains = Array.isArray(card.terrain) ? card.terrain : [card.terrain];
-    const stage = card.id.split('-')[0];
-    if (terrains.length > 1) {
-      display.innerHTML = `<div class="terrain-rectangle${card.escalate ? ' escalate' : ''} modal-rect">
-        <div class="terrain-half terrain-${terrains[0]} slot-half">
-          <span class="slot-text-lg">${terrains[0]}</span>
-        </div>
-        <div class="terrain-half terrain-${terrains[1]} slot-half slot-half-right">
-          <span class="slot-text-lg">${terrains[1]}</span>
-        </div>
-      </div>`;
-    } else {
-      const cls = `terrain-square terrain-${terrains[0]}${card.escalate ? ' escalate' : ''} modal-sq-content`;
-      display.innerHTML = `<div class="${cls}">
-        <span class="slot-text-lg">${terrains[0]}</span>
-      </div>`;
-    }
+    display.innerHTML = invaderCardSquareHtml(card);
   }
   el('setupExploreModalOverlay').classList.add('visible');
   applyHexOutlines(display);
@@ -2357,20 +2341,28 @@ function renderAdversaryLevelRow(){
   const adversary = getAdversary(adversaryIndex);
   const levelKeys = Object.keys(adversary.levels || {}).map(Number).sort((a,b) => a-b);
   const group = el('adversaryLevelGroup');
+  const input = el('adversaryLevelSlider');
+  const ticks = el('adversaryLevelTicks');
   setupLevelKeys = levelKeys;
 
-  // Only show if the adversary has more than 1 level
+  const noAdversarySelected = adversaryIndex === 0;
+  const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+  group.style.display = isLandscape || levelKeys.length > 1 ? 'block' : 'none';
+  input.disabled = noAdversarySelected;
+
   if(levelKeys.length <= 1){
-    group.style.display = 'none';
-    setupAdversaryLevel = 0;
+    setupAdversaryLevel = levelKeys[0] || 0;
+    input.min = 0;
+    input.max = 0;
+    input.step = 1;
+    input.value = 0;
+    ticks.innerHTML = levelKeys.map(l => `<span>${l}</span>`).join('');
+    syncSlider(input, el('adversaryLevelValue'), ticks, setupAdversaryLevel);
     return;
   }
-  group.style.display = 'block';
   if(!levelKeys.includes(setupAdversaryLevel)) setupAdversaryLevel = levelKeys[0];
 
   // The slider moves through positions 0..n-1; each position maps to a level key
-  const input = el('adversaryLevelSlider');
-  const ticks = el('adversaryLevelTicks');
   input.min = 0;
   input.max = levelKeys.length - 1;
   input.step = 1;
@@ -2394,6 +2386,7 @@ function wireSetupScreen(){
   renderPlayerCountRow();
   renderAdversarySelect();
   renderAdversaryLevelRow();
+  window.addEventListener('resize', renderAdversaryLevelRow);
 
   el('adversarySelect').addEventListener('change', () => {
     setupAdversaryLevel = 0;
