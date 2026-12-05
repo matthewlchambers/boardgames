@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Spirit Island</title>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400;0,500&icon_names=close,help,history,search,warning&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400;0,500&icon_names=close,help,history,warning&display=block" rel="stylesheet">
 <link rel="stylesheet" href="./spirit-island.css">
 </head>
 <body>
@@ -66,15 +66,6 @@
       </h1>
       <div class="topbar-actions">
         <button class="btn-ghost" id="helpBtn" title="Help" aria-label="Help"><span class="icon" aria-hidden="true">help</span></button>
-        <div class="dropdown-wrap" id="viewerDropdownWrap">
-          <button class="btn-ghost" id="viewerMenuBtn" title="View decks &amp; blight info" aria-haspopup="true" aria-expanded="false" aria-label="View decks and blight info"><span class="icon" aria-hidden="true">search</span></button>
-          <div class="dropdown-menu" id="viewerMenu">
-            <button class="dropdown-item" id="menuFearDeck">Fear Deck</button>
-            <button class="dropdown-item" id="menuEventDeck">Event Deck</button>
-            <button class="dropdown-item" id="menuInvaderDeck">Invader Deck</button>
-            <button class="dropdown-item" id="menuBlightInfo">Blight Info</button>
-          </div>
-        </div>
         <button class="btn-ghost" id="openLogBtn" title="View game log" aria-label="View game log"><span class="icon" aria-hidden="true">history</span></button>
       </div>
     </div>
@@ -274,7 +265,7 @@
         <li><strong>Blight panel:</strong> tap or swipe/scroll down to place blight. Swipe/scroll up to return.</li>
         <li><strong>Event/Fear cards:</strong> tap on the card to advance through the card(s). Tap outside to hide the card; when ready, tap the phase bar to continue resolving.</li>
         <li><strong>Invader panel:</strong> tap anywhere to advance the Ravage/Build/Explore sub-phase.</li>
-        <li><strong><span class="icon" aria-hidden="true">search</span> menu:</strong> view/manipulate the Fear, Event, or Invader decks; adjust the Fear pool; or view the Blight card. Inside deck viewer, tap to peek at a card; drag and drop to move cards.</li>
+        <li><strong>Card buttons:</strong> the button beside each phase icon opens that phase's viewer: Blight info, Event deck, Fear deck, or Invader deck. Use them to view/manipulate the decks, adjust the Fear pool, or view the Blight card. Inside a deck viewer, tap to peek at a card; drag and drop to move cards.</li>
       </ul>
     </div>
   </div>

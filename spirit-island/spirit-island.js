@@ -26,10 +26,10 @@ function adversaryLevelConfig(adversaryIndex, levelIndex){
 }
 
 const PHASES = [
-  { key: 'blight',  label: 'Blight',  icon: 'ico-blight' },
-  { key: 'event',   label: 'Event',   icon: 'ico-beasts' },
-  { key: 'fear',    label: 'Fear',    icon: 'ico-fear' },
-  { key: 'invader', label: 'Invader', icon: 'ico-city' },
+  { key: 'blight',  label: 'Blight',  icon: 'ico-blight', viewer: 'Blight info' },
+  { key: 'event',   label: 'Event',   icon: 'ico-beasts', viewer: 'Event deck' },
+  { key: 'fear',    label: 'Fear',    icon: 'ico-fear',   viewer: 'Fear deck' },
+  { key: 'invader', label: 'Invader', icon: 'ico-city',   viewer: 'Invader deck' },
   { key: 'end',     label: 'End' }
 ];
 
@@ -1023,10 +1023,11 @@ function renderStepper(){
     // During end phase, no step is highlighted (neutral)
     if(!isEndPhase && i === state.phaseIndex) cls += ' current';
     div.className = cls;
-    div.setAttribute('role', 'img');
-    div.setAttribute('aria-label', p.label);
-    div.title = p.label;
-    div.innerHTML = `<div class="step-connector"></div><div class="step-marker"><span class="ico ${p.icon}"></span></div>`;
+    // the Event deck only exists when the Events module is on
+    const viewerOff = (p.key === 'event' && !state.useEvents) ? ' disabled' : '';
+    div.innerHTML = `<div class="step-connector"></div>` +
+      `<div class="step-marker" role="img" aria-label="${p.label}" title="${p.label}"><span class="ico ${p.icon}"></span></div>` +
+      `<button class="btn-ghost phase-viewer-btn" data-phase="${p.key}" title="${p.viewer}" aria-label="${p.viewer}"${viewerOff}><span class="ico ico-cards" aria-hidden="true"></span></button>`;
     div.id = `step-${p.label.toLowerCase()}`;
     stepper.appendChild(div);
   });
@@ -2552,36 +2553,19 @@ function wireGameScreen(){
     });
   }
 
-  // --- Magnifying-glass viewer dropdown menu ---
-  const viewerMenu = el('viewerMenu');
-  const viewerMenuBtn = el('viewerMenuBtn');
-  const closeViewerMenu = () => {
-    viewerMenu.classList.remove('open');
-    viewerMenuBtn.setAttribute('aria-expanded', 'false');
+  // --- Per-phase viewer buttons (inside the phase stepper) ---
+  const PHASE_VIEWERS = {
+    blight:  () => openBlightInfoModal(),
+    event:   () => { if (state && state.useEvents) openEventDeckViewer(); },
+    fear:    () => openFearDeckViewer(),
+    invader: () => openInvaderDeckViewer()
   };
-  viewerMenuBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isOpen = viewerMenu.classList.toggle('open');
-    viewerMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  });
-  document.addEventListener('click', (e) => {
-    if (!el('viewerDropdownWrap').contains(e.target)) closeViewerMenu();
-  });
-  el('menuFearDeck').addEventListener('click', () => {
-    closeViewerMenu();
-    openFearDeckViewer();
-  });
-  el('menuEventDeck').addEventListener('click', () => {
-    closeViewerMenu();
-    if (state && state.useEvents) openEventDeckViewer();
-  });
-  el('menuInvaderDeck').addEventListener('click', () => {
-    closeViewerMenu();
-    openInvaderDeckViewer();
-  });
-  el('menuBlightInfo').addEventListener('click', () => {
-    closeViewerMenu();
-    openBlightInfoModal();
+  el('stepper').addEventListener('click', (e) => {
+    const btn = e.target.closest('.phase-viewer-btn');
+    if (!btn) return;
+    e.stopPropagation();               // don't let the stepper panel advance the phase
+    const open = PHASE_VIEWERS[btn.dataset.phase];
+    if (open) open();
   });
 
   // --- Help modal ---

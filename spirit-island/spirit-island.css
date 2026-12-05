@@ -153,43 +153,6 @@ input,select{
 }
 .btn-ghost:hover{ background-color: var(--accent-dim); color:var(--ink); }
 
-.dropdown-wrap{ position: relative; }
-.dropdown-menu{
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 4px;
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  min-width: 150px;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - 16px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-  z-index: 50;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-.dropdown-menu.open{ display: block; }
-.dropdown-item{
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 9px 12px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 13px;
-  cursor: pointer;
-}
-.dropdown-item:last-child{ border-bottom: none; }
-.dropdown-item:hover{ background: var(--accent-dim); }
-
 /* ====================================================================
    SETUP SCREEN
    ==================================================================== */
@@ -360,6 +323,7 @@ select#adversarySelect:hover{
   border-radius: var(--radius);
   padding:8px 10px;
   margin-bottom:8px;
+  margin-top: 46px;                 /* room for the viewer buttons above */
 }
 .stepper{
   display:flex;
@@ -1436,7 +1400,6 @@ select#adversarySelect:hover{
    ==================================================================== */
 @media (orientation: portrait){
   body{ padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
-  .dropdown-menu{ left: auto; right: 0; }
 }
 
 /* ====================================================================
@@ -1459,7 +1422,9 @@ select#adversarySelect:hover{
      and the board on the right */
   .game-screen.visible{
     display: grid;
-    --rail-w: clamp(76px, 11vw, 110px);
+    --btn-size: clamp(36px, 10.5vh, 44px);
+    --btn-gutter: calc(var(--btn-size) + 10px);   /* viewer-button column left of the stepper */
+    --rail-w: calc(var(--btn-gutter) + clamp(76px, 11vw, 110px));
     grid-template-columns: var(--rail-w) 1fr;
     grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: 14px;
@@ -1475,24 +1440,25 @@ select#adversarySelect:hover{
     grid-row: 2; grid-column: 1;
     display: flex;
     flex-direction: column;
-    margin: 0 0 12px;
+    margin: 0 0 12px var(--btn-gutter);
     padding: 8px 6px;
   }
   .topbar-actions{
     grid-row: 3; grid-column: 1;
     align-self: end;
-    justify-self: center;
+    justify-self: stretch;
     flex-direction: column;
     gap: 6px;
     margin: 0;
+    padding-left: var(--btn-gutter);              /* centre under the stepper panel */
   }
-  .dropdown-menu{
-    top: auto;
-    bottom: 100%;
-    margin-top: 0;
-    margin-bottom: 4px;
+  .btn-ghost{ height: var(--btn-size); min-width: var(--btn-size); }
+  /* viewer buttons: left gutter, centred on each step's icon */
+  .phase-viewer-btn{
+    left: auto;
+    bottom: auto;
+    right: calc(100% + 17px);                     /* panel padding + border + 10px gap */
   }
-  .btn-ghost{ height: clamp(36px, 10.5vh, 44px); min-width: clamp(36px, 10.5vh, 44px); }
 
   /* vertical stepper: steps share the height equally, icons centred in each */
   .stepper{ flex: 1; min-height: 0; flex-direction: column; }
@@ -1598,6 +1564,7 @@ select#adversarySelect:hover{
 .ico-blight  { -webkit-mask-image: url("./icons/Blight.svg");   mask-image: url("./icons/Blight.svg"); }
 .ico-beasts  { -webkit-mask-image: url("./icons/Beasts.svg");   mask-image: url("./icons/Beasts.svg"); }
 .ico-fear    { -webkit-mask-image: url("./icons/Fear.svg");     mask-image: url("./icons/Fear.svg"); }
+.ico-cards   { -webkit-mask-image: url("./icons/Cards.svg");    mask-image: url("./icons/Cards.svg"); }
 .ico-city    { -webkit-mask-image: url("./icons/City.svg");     mask-image: url("./icons/City.svg"); }
 .ico-strife  { -webkit-mask-image: url("./icons/Strife.svg");   mask-image: url("./icons/Strife.svg"); }
 .ico-town    { -webkit-mask-image: url("./icons/Town.svg");     mask-image: url("./icons/Town.svg"); }
@@ -1635,3 +1602,24 @@ select#adversarySelect:hover{
 @media (orientation: portrait){
   #blightPanel .panel-header, #fearPanel .panel-header{ display: none; }
 }
+
+
+/* ---------- per-phase viewer buttons ----------
+   Each lives inside its .step (so it stays aligned with that phase's icon)
+   but is positioned outside the stepper panel: above it in portrait,
+   in a gutter to its left in landscape. Styled as .btn-ghost. */
+.phase-viewer-btn{
+  position:absolute;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  z-index:2;
+}
+@media (orientation: portrait){
+  .phase-viewer-btn{
+    bottom: calc(100% + 19px);      /* panel padding + border + 10px gap */
+  }
+}
+.phase-viewer-btn .ico{ width:20px; height:24px; }
+.phase-viewer-btn:disabled{ opacity:0.35; cursor:default; }
+.phase-viewer-btn:disabled:hover{ background-color: transparent; color: var(--panel); }
