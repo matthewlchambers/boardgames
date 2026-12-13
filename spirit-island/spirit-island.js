@@ -25,6 +25,14 @@ function adversaryLevelConfig(adversaryIndex, levelIndex){
   return levels[levelIndex] || levels[0] || {};
 }
 
+function isWideLandscape(){
+  return window.matchMedia('(orientation: landscape) and (min-width: 1401px)').matches;
+}
+
+function hasWideAdversaryRules(adversary){
+  return adversary.wide_rules === true && isWideLandscape();
+}
+
 const PHASES = [
   { key: 'blight',  label: 'Blight',  icon: 'ico-blight', viewer: 'Blight info' },
   { key: 'event',   label: 'Event',   icon: 'ico-beasts', viewer: 'Event deck' },
@@ -434,6 +442,38 @@ function showSetupExploreModal(card) {
   applyHexOutlines(display);
 }
 
+function showAdversarySetupModal(adversary, onContinue){
+  const overlay = el('setupAdversaryRulesOverlay');
+  const box = el('setupAdversaryRulesBox');
+  box.innerHTML = '';
+  appendModalTitle(box, `${adversary.name} Setup Rules`);
+  box.appendChild(createModalEffectRow({
+    level: 'SETUP',
+    levelColor: 'var(--accent)',
+    text: adversary.setup_rules,
+    emptyText: '(no setup rules)',
+    textAsHTML: false
+  }));
+  const button = document.createElement('button');
+  button.className = 'setup-rules-continue';
+  button.type = 'button';
+  button.textContent = 'Continue';
+  box.appendChild(button);
+
+  const finish = () => {
+    overlay.classList.remove('visible');
+    overlay.removeEventListener('click', dismissOnBackdrop);
+    button.removeEventListener('click', finish);
+    onContinue();
+  };
+  const dismissOnBackdrop = (event) => {
+    if(event.target === overlay) finish();
+  };
+  button.addEventListener('click', finish);
+  overlay.addEventListener('click', dismissOnBackdrop);
+  overlay.classList.add('visible');
+}
+
 function startNewGame(playerCount, useBlightCard, useEvents, adversaryIndex, adversaryLevel){
   const adversary = getAdversary(adversaryIndex);
   const lvlCfg = adversaryLevelConfig(adversaryIndex, adversaryLevel || 0);
@@ -461,39 +501,47 @@ function startNewGame(playerCount, useBlightCard, useEvents, adversaryIndex, adv
   const lvlLabel = levelKeys.length > 1 ? ` level ${adversaryLevel || 0}` : '';
   log(`Game started — ${playerCount} player${playerCount>1?'s':''}, adversary: ${adversary.name}${lvlLabel}.`);
 
-  // Pull initial setup explore card to showcase in transitional setup explore modal
-  const setupCard = state.invaderDeck.shift();
-  if (setupCard) {
-    log(`Initial Explore revealed: ${describeCard(setupCard)}.`);
-    showSetupExploreModal(setupCard);
+  const showInitialExplore = () => {
+    // Pull initial setup explore card to showcase in transitional setup explore modal
+    const setupCard = state.invaderDeck.shift();
+    if (setupCard) {
+      log(`Initial Explore revealed: ${describeCard(setupCard)}.`);
+      showSetupExploreModal(setupCard);
 
-    const setupModalOverlay = el('setupExploreModalOverlay');
-    const handleDismiss = () => {
-      setupModalOverlay.classList.remove('visible');
-      setupModalOverlay.removeEventListener('click', handleDismiss);
-      el('setupExploreModalBox').removeEventListener('click', handleDismiss);
+      const setupModalOverlay = el('setupExploreModalOverlay');
+      const handleDismiss = () => {
+        setupModalOverlay.classList.remove('visible');
+        setupModalOverlay.removeEventListener('click', handleDismiss);
+        el('setupExploreModalBox').removeEventListener('click', handleDismiss);
 
-      // Card is moved directly into build slot for round 1
-      state.currentBuild = [setupCard];
-      // Do not draw any card into the explore slot yet
+        // Card is moved directly into build slot for round 1
+        state.currentBuild = [setupCard];
+        // Do not draw any card into the explore slot yet
+        state.currentExplore = [];
+
+        showGameScreen();
+        saveState();
+        renderAll();
+      };
+
+      setupModalOverlay.addEventListener('click', handleDismiss);
+      el('setupExploreModalBox').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleDismiss();
+      });
+    } else {
+      state.currentBuild = [];
       state.currentExplore = [];
-
       showGameScreen();
       saveState();
       renderAll();
-    };
+    }
+  };
 
-    setupModalOverlay.addEventListener('click', handleDismiss);
-    el('setupExploreModalBox').addEventListener('click', (e) => {
-      e.stopPropagation();
-      handleDismiss();
-    });
+  if(hasWideAdversaryRules(adversary) && adversary.setup_rules){
+    showAdversarySetupModal(adversary, showInitialExplore);
   } else {
-    state.currentBuild = [];
-    state.currentExplore = [];
-    showGameScreen();
-    saveState();
-    renderAll();
+    showInitialExplore();
   }
 }
 
@@ -978,6 +1026,7 @@ function renderAll(){
   renderBlight();
   renderLog();
   renderAdversaryLossPanel();
+  renderAdversaryRulesPanel();
 }
 
 function renderLossBanner(){
@@ -1267,12 +1316,55 @@ function renderAdversaryLossPanel(){
   const panel = el('adversaryLossPanel');
   const text = el('adversaryLossText');
   const condition = adversary.loss_condition || '';
-  if(condition){
+  const isWideRulesAdversary = adversary.wide_rules === true;
+  if(condition && !hasWideAdversaryRules(adversary) && !isWideRulesAdversary){
     panel.style.display = 'block';
     text.innerHTML = condition;
   } else {
     panel.style.display = 'none';
   }
+}
+
+function renderAdversaryRulesPanel(){
+  const adversary = getAdversary(state.adversaryIndex);
+  const panel = el('adversaryRules');
+  const invaderPanel = el('invaderPanel');
+  const showRules = hasWideAdversaryRules(adversary);
+  panel.hidden = !showRules;
+  invaderPanel.classList.toggle('has-adversary-rules', showRules);
+  el('gameScreen').classList.toggle('has-adversary-rules', showRules);
+  panel.innerHTML = '';
+  if(!showRules) return;
+
+  const title = document.createElement('h3');
+  title.className = 'adversary-rules-title';
+  title.textContent = `${adversary.name} Rules`;
+  panel.appendChild(title);
+
+  const list = document.createElement('div');
+  list.className = 'adversary-rules-list';
+  const addRule = (label, text, kind) => {
+    if(!text) return;
+    const row = document.createElement('div');
+    row.className = 'adv-rule-row';
+    const level = document.createElement('div');
+    level.className = `adv-rule-level ${kind || ''}`.trim();
+    level.textContent = label;
+    const ruleText = document.createElement('div');
+    ruleText.className = 'adv-rule-text';
+    ruleText.textContent = text;
+    row.append(level, ruleText);
+    list.appendChild(row);
+  };
+
+  addRule('ESCALATION', adversary.escalate, 'escalation');
+  Object.keys(adversary.levels || {})
+    .map(Number)
+    .filter(level => level > 0 && level <= state.adversaryLevel)
+    .sort((a, b) => a - b)
+    .forEach(level => addRule(`LEVEL ${level}`, adversary.levels[level].rule, 'level'));
+  addRule('LOSS', adversary.loss_condition, 'loss');
+  panel.appendChild(list);
 }
 
 /* ====================================================================
@@ -2346,8 +2438,9 @@ function renderAdversaryLevelRow(){
   setupLevelKeys = levelKeys;
 
   const noAdversarySelected = adversaryIndex === 0;
-  const isLandscape = window.matchMedia('(orientation: landscape)').matches;
-  group.style.display = isLandscape || levelKeys.length > 1 ? 'block' : 'none';
+  const showLevelSlider =
+    window.matchMedia('(orientation: landscape)').matches || levelKeys.length > 1;
+  group.style.display = showLevelSlider ? 'block' : 'none';
   input.disabled = noAdversarySelected;
 
   if(levelKeys.length <= 1){
@@ -2386,7 +2479,13 @@ function wireSetupScreen(){
   renderPlayerCountRow();
   renderAdversarySelect();
   renderAdversaryLevelRow();
-  window.addEventListener('resize', renderAdversaryLevelRow);
+  window.addEventListener('resize', () => {
+    renderAdversaryLevelRow();
+    if(state){
+      renderAdversaryLossPanel();
+      renderAdversaryRulesPanel();
+    }
+  });
 
   el('adversarySelect').addEventListener('change', () => {
     setupAdversaryLevel = 0;

@@ -579,6 +579,75 @@ select#adversarySelect:hover{
   line-height: 1.3;
 }
 
+.setup-adversary-rules-modal{ width: min(580px, 100%); }
+.setup-rules-continue{
+  display: block;
+  margin: 12px auto;
+  padding: 8px 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.adversary-rules{ display: none; }
+.adversary-rules-title{
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.adversary-rules-list{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--panel);
+}
+.adversary-rules-list::-webkit-scrollbar{
+  width: 8px;
+}
+.adversary-rules-list::-webkit-scrollbar-track{
+  background: var(--panel);
+}
+.adversary-rules-list::-webkit-scrollbar-thumb{
+  background: var(--ink);
+  border: 2px solid var(--panel);
+  border-radius: 4px;
+}
+.adv-rule-row{
+  display: block;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.adv-rule-level{
+  display: block;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.adv-rule-level.escalation{ color: var(--ravage); }
+.adv-rule-level.level{ color: var(--accent); }
+.adv-rule-level.loss{ color: var(--blight); }
+.adv-rule-text{
+  color: var(--ink);
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.45;
+}
+
 /* ---------- fear / event / blight row ---------- */
 .feb-row{
   display:grid;
@@ -1633,6 +1702,54 @@ select#adversarySelect:hover{
     padding: 1px;
   }
 }
+
+@media (orientation: landscape) and (min-width: 1401px) {
+  .app:has(#invaderPanel.has-adversary-rules){
+    width: 100%;
+    max-width: none;
+  }
+  .game-screen.visible.has-adversary-rules{
+    width: 100%;
+    max-width: 1700px;
+    margin-inline: auto;
+    height: calc(100vh - var(--pad-t) - var(--pad-b));
+    height: calc(100dvh - var(--pad-t) - var(--pad-b));
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  .game-screen.visible.has-adversary-rules .layout{
+    min-height: 0;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  }
+  #invaderPanel.has-adversary-rules{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+    gap: 14px;
+    min-width: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+    }
+  #invaderPanel.has-adversary-rules .invader-slots {
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+  }
+  #adversaryRules{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    /* padding-left: 12px; */
+    /* border-left: 1px solid var(--line); */
+  }
+  .adversary-rules-list{
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+#adversaryRules[hidden]{ display: none; }
 
 /* .phase-viewer-btn .ico{ width:20px; height:24px; } */
 .phase-viewer-btn:disabled{ opacity:0.35; cursor:default; }

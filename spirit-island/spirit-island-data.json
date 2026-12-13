@@ -1619,6 +1619,33 @@
           "invader": "11223C23333"
         }
       }
+    },
+    {
+      "name": "Florida",
+      "wide_rules": true,
+      "setup_rules": "SAMPLE SETUP RULE — Before the first Explore, add 1 Explorer to a coastal land.",
+      "escalate": "SAMPLE ESCALATION — After an Explore into a coastal terrain, add 1 Explorer to a coastal land.",
+      "loss_condition": "SAMPLE EXTRA LOSS CONDITION — The Invaders win if there are ever 8 or more Cities on the island.",
+      "levels": {
+        "1": {
+          "rule": "SAMPLE LEVEL 1 — Invaders deal +1 damage during Ravage."
+        },
+        "2": {
+          "rule": "SAMPLE LEVEL 2 — After a Build, add 1 Explorer to a land with a Town."
+        },
+        "3": {
+          "rule": "SAMPLE LEVEL 3 — Each land with 3 or more Invaders is a Coastal land."
+        },
+        "4": {
+          "rule": "SAMPLE LEVEL 4 — During each Ravage, add 1 Town to a different Ravaging land."
+        },
+        "5": {
+          "rule": "SAMPLE LEVEL 5 — Invaders deal +1 damage in lands with a City."
+        },
+        "6": {
+          "rule": "SAMPLE LEVEL 6 — At the end of each Invader phase, add 1 City to a land with 2 or more Towns."
+        }
+      }
     }
   ]
 }
