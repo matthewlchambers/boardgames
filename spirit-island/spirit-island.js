@@ -23,6 +23,20 @@ function isSaltDepositsCard(card){
   return card && card.specialScript === 'saltDeposits';
 }
 
+function hasHighImmigrationRule(adversary, level){
+  return adversary.specialScript === 'englandHighImmigration' && level >= 3;
+}
+
+function invaderSubPhases(){
+  return state.highImmigrationActive
+    ? ['highImmigration', 'ravage', 'build', 'explore']
+    : ['ravage', 'build', 'explore'];
+}
+
+function isStageTwoInvaderCard(card){
+  return !isSaltDepositsCard(card) && card && typeof card.id === 'string' && card.id.startsWith('II-');
+}
+
 function adversaryLevelConfig(adversaryIndex, levelIndex){
   const adversary = getAdversary(adversaryIndex);
   const levels = adversary.levels || {};
@@ -65,9 +79,6 @@ const PHASES = [
   { key: 'invader', label: 'Invader', icon: 'ico-city',   viewer: 'Invader deck' },
   { key: 'end',     label: 'End' }
 ];
-
-// Sub-phases within the Invader phase
-const INVADER_SUB_PHASES = ['ravage', 'build', 'explore'];
 
 /* ---------- state ---------- */
 let state = null;
@@ -117,6 +128,8 @@ function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adver
     invaderDeck,
     invaderUnused,
     invaderDiscard: [],
+    currentHighImmigration: [],
+    highImmigrationActive: hasHighImmigrationRule(getAdversary(adversaryIndex), adversaryLevel || 0),
     currentRavage: [],
     currentBuild: [],
     currentExplore: [],
@@ -144,7 +157,7 @@ function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adver
 
     phaseIndex: 4,           // start at 'end' so stepper shows neutral (no step highlighted)
     preGame: true,           // flag: first advance wraps to round 1 without incrementing
-    invaderSubPhase: null,   // null | 'ravage' | 'build' | 'explore'
+    invaderSubPhase: null,
     phaseComplete: { blight:false, event:false, fear:false, invader:false, end:false },
     roundNumber: 1,
 
@@ -415,6 +428,13 @@ function loadState(){
     const parsed = JSON.parse(raw);
     if(parsed && !parsed.invaderUnused) parsed.invaderUnused = [];
     if(parsed && typeof parsed.invaderDeckExhausted !== 'boolean') parsed.invaderDeckExhausted = false;
+    if(parsed && !Array.isArray(parsed.currentHighImmigration)) parsed.currentHighImmigration = [];
+    if(parsed && typeof parsed.highImmigrationActive !== 'boolean') {
+      parsed.highImmigrationActive = hasHighImmigrationRule(
+        getAdversary(parsed.adversaryIndex),
+        parsed.adversaryLevel || 0
+      );
+    }
     if(parsed && !Array.isArray(parsed.earnedFearTiers)) parsed.earnedFearTiers = [];
     if(parsed && parsed.earnedFearTiers.length < (parsed.earnedFearQueue || []).length) {
       parsed.earnedFearTiers.unshift(...Array((parsed.earnedFearQueue || []).length - parsed.earnedFearTiers.length).fill(null));
@@ -667,8 +687,8 @@ function enterPhase(phaseKey){
       break;
 
     case 'invader':
-      // Jump straight into ravage sub-phase
-      state.invaderSubPhase = 'ravage';
+      // Start at High Immigration when its slot is active; otherwise start at Ravage.
+      state.invaderSubPhase = invaderSubPhases()[0];
       saveState();
       renderAll();
       break;
@@ -685,6 +705,9 @@ function advanceInvaderSubPhase(){
   if(!state.invaderSubPhase) return;
 
   switch(state.invaderSubPhase){
+    case 'highImmigration':
+      resolveHighImmigrationStep();
+      break;
     case 'ravage':
       resolveRavageStep();
       break;
@@ -702,10 +725,11 @@ function completeCurrentPhase(){
 
   // Handle invader sub-phase progression internally
   if(phase.key === 'invader'){
-    const subIdx = INVADER_SUB_PHASES.indexOf(state.invaderSubPhase);
-    if(subIdx < INVADER_SUB_PHASES.length - 1){
+    const subPhases = invaderSubPhases();
+    const subIdx = subPhases.indexOf(state.invaderSubPhase);
+    if(subIdx < subPhases.length - 1){
       // Advance to next sub-phase
-      state.invaderSubPhase = INVADER_SUB_PHASES[subIdx + 1];
+      state.invaderSubPhase = subPhases[subIdx + 1];
       if (state.invaderSubPhase === 'explore') {
         revealExploreCard();
       }
@@ -822,6 +846,15 @@ function resolveRavageStep(){
   completeCurrentPhase();
 }
 
+function resolveHighImmigrationStep(){
+  if(state.currentHighImmigration && state.currentHighImmigration.length){
+    state.currentHighImmigration.forEach(card => log(`High Immigration Build resolves in: ${describeCard(card)}.`));
+  } else {
+    log('High Immigration Build: no card in the extra Build space.');
+  }
+  completeCurrentPhase();
+}
+
 function fearThreshold(){
   const base = FEAR_PER_PLAYER * state.playerCount;
   const adjust = state.fearThresholdAdjust || 0;
@@ -863,13 +896,29 @@ function resolveBuildStep(){
 function resolveExploreStep(){
   // The card sitting in Explore now becomes next round's Build card(s),
   // the card(s) sitting in Build now become next round's Ravage card(s),
-  // and old Ravage cards get discarded, except Salt Deposits which stays there.
+  // and old Ravage cards advance through High Immigration when active, except
+  // Salt Deposits which stays in Ravage.
   // Ravage/Build/Explore can each hold multiple cards (e.g. an effect held a
   // card back from advancing), in which case all cards in a slot advance together.
   const retainedRavage = (state.currentRavage || []).filter(isSaltDepositsCard);
-  (state.currentRavage || [])
-    .filter(card => !isSaltDepositsCard(card))
-    .forEach(card => state.invaderDiscard.push(card));
+  const advancingRavage = (state.currentRavage || []).filter(card => !isSaltDepositsCard(card));
+
+  if(state.highImmigrationActive){
+    const closesAtLevelThree = state.adversaryLevel === 3 && advancingRavage.some(isStageTwoInvaderCard);
+    (state.currentHighImmigration || []).forEach(card => state.invaderDiscard.push(card));
+    if(closesAtLevelThree){
+      advancingRavage.forEach(card => state.invaderDiscard.push(card));
+      const triggeringCard = advancingRavage.find(isStageTwoInvaderCard);
+      log(`High Immigration is removed as ${describeCard(triggeringCard)} enters; cards in the extra Build space are discarded.`);
+      state.currentHighImmigration = [];
+      state.highImmigrationActive = false;
+    } else {
+      state.currentHighImmigration = advancingRavage;
+    }
+  } else {
+    advancingRavage.forEach(card => state.invaderDiscard.push(card));
+  }
+
   state.currentRavage = retainedRavage.concat(state.currentBuild || []);
   state.currentBuild = state.currentExplore || [];
   state.currentExplore = [];
@@ -1114,6 +1163,10 @@ function renderStepper(){
 }
 
 function renderInvaderBoard(){
+  const highImmigrationSlot = document.querySelector('.invader-slot.highImmigration');
+  highImmigrationSlot.hidden = !state.highImmigrationActive;
+  el('invaderPanel').classList.toggle('has-high-immigration', state.highImmigrationActive);
+  renderActionSlot('highImmigrationSlot', state.currentHighImmigration || []);
   renderActionSlot('ravageSlot', state.currentRavage);
   renderActionSlot('buildSlot', state.currentBuild);
   renderActionSlot('exploreSlot', state.currentExplore);
@@ -1121,8 +1174,8 @@ function renderInvaderBoard(){
   // Sub-phase slot highlighting
   const isInvaderPhase = PHASES[state.phaseIndex].key === 'invader';
   const subPhase = state.invaderSubPhase;
-  const subOrder = ['ravage', 'build', 'explore'];
-  ['ravage', 'build', 'explore'].forEach(slot => {
+  const subOrder = invaderSubPhases();
+  ['highImmigration', 'ravage', 'build', 'explore'].forEach(slot => {
     const slotEl = document.querySelector(`.invader-slot.${slot}`);
     if(!slotEl) return;
     // same state classes as the phase stepper: current / done
@@ -1812,7 +1865,8 @@ function dvCreateCardBody(card, isDiscard){
 }
 
 function dvMakeInvaderCardEl(card, zone, index) {
-  const isDiscard = zone === 'invaderDiscard' || zone === 'invaderRavage' || zone === 'invaderBuild' || zone === 'invaderExplore';
+  const isDiscard = zone === 'invaderDiscard' || zone === 'invaderHighImmigration' ||
+    zone === 'invaderRavage' || zone === 'invaderBuild' || zone === 'invaderExplore';
   const peeked = dvIsPeeked(card);
   const { cardEl, header } = dvCreateCardShell(card, zone, index, isDiscard, peeked);
 
@@ -2034,6 +2088,7 @@ const DECK_VIEWERS = {
       { id: 'dvInvaderDiscardList', zone: 'invaderDiscard', cards: () => state.invaderDiscard, createCard: dvMakeInvaderCardEl },
       { id: 'dvInvaderRavageList', zone: 'invaderRavage', cards: () => state.currentRavage || [], createCard: dvMakeInvaderCardEl },
       { id: 'dvInvaderBuildList', zone: 'invaderBuild', cards: () => state.currentBuild || [], createCard: dvMakeInvaderCardEl },
+      { id: 'dvInvaderHighImmigrationList', zone: 'invaderHighImmigration', cards: () => state.currentHighImmigration || [], createCard: dvMakeInvaderCardEl },
       { id: 'dvInvaderExploreList', zone: 'invaderExplore', cards: () => state.currentExplore || [], createCard: dvMakeInvaderCardEl }
     ]
   }
@@ -2041,6 +2096,9 @@ const DECK_VIEWERS = {
 
 function dvRenderAndWireViewer(deckType){
   const viewer = DECK_VIEWERS[deckType];
+  if(deckType === 'invader'){
+    document.getElementById('dvInvaderHighImmigrationGroup').hidden = !state.highImmigrationActive;
+  }
   viewer.lists.forEach(({ id, zone, cards, createCard }) => {
     dvPopulate(document.getElementById(id), cards(), zone, createCard);
   });
@@ -2061,6 +2119,7 @@ function dvGetZoneArray(zone) {
     case 'invaderDeck':  return state.invaderDeck;
     case 'invaderUnused': return state.invaderUnused || (state.invaderUnused = []);
     case 'invaderDiscard': return state.invaderDiscard;
+    case 'invaderHighImmigration': return state.currentHighImmigration || (state.currentHighImmigration = []);
     case 'invaderRavage': return state.currentRavage || (state.currentRavage = []);
     case 'invaderBuild':  return state.currentBuild  || (state.currentBuild  = []);
     case 'invaderExplore': return state.currentExplore || (state.currentExplore = []);
@@ -2073,6 +2132,7 @@ function dvZoneLabel(zone) {
     fearDeck: 'fear deck', fearDiscard: 'fear discard', fearEarned: 'earned fear',
     eventDeck: 'event deck', eventDiscard: 'event discard',
     invaderDeck: 'invader deck', invaderUnused: 'unused invader cards', invaderDiscard: 'invader discard',
+    invaderHighImmigration: 'High Immigration slot',
     invaderRavage: 'ravage slot', invaderBuild: 'build slot', invaderExplore: 'explore slot'
   }[zone] || zone;
 }

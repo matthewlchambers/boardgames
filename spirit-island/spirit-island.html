@@ -146,6 +146,13 @@
           </div>
           <div class="panel" id="invaderPanel" role="group" aria-label="Invaders">
             <div class="invader-slots">
+              <div class="invader-slot highImmigration" hidden>
+                <div class="slot-marker">
+                  <div class="step-connector"></div>
+                  <div class="step-marker" role="img" aria-label="High Immigration" title="High Immigration"><span class="ico ico-town"></span></div>
+                </div>
+                <div id="highImmigrationSlot"></div>
+              </div>
               <div class="invader-slot ravage">
                 <div class="slot-marker">
                   <div class="step-connector"></div>
@@ -317,6 +324,10 @@
         <div class="dv-card-list" id="dvInvaderExploreList" data-zone="invaderExplore"></div>
         <div class="dv-col-label dv-col-label-earned">Build</div>
         <div class="dv-card-list" id="dvInvaderBuildList" data-zone="invaderBuild"></div>
+        <div id="dvInvaderHighImmigrationGroup" hidden>
+          <div class="dv-col-label dv-col-label-earned">High Immigration</div>
+          <div class="dv-card-list" id="dvInvaderHighImmigrationList" data-zone="invaderHighImmigration"></div>
+        </div>
         <div class="dv-col-label dv-col-label-earned">Ravage</div>
         <div class="dv-card-list" id="dvInvaderRavageList" data-zone="invaderRavage"></div>
         <div class="dv-col-label dv-col-label-earned">Discard</div>

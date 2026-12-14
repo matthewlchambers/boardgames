@@ -1488,6 +1488,7 @@
     },
     {
       "name": "England",
+      "specialScript": "englandHighImmigration",
       "escalate": "On each board with Town/City, Build in the land with the most Town/City.",
       "loss_condition": "If 7 or more Town/City are ever in a single land, the Invaders win.",
       "levels": {
@@ -1731,7 +1732,7 @@
         "6": {
           "fear": "4/5/4",
           "invader": "1112T2233333",
-          "setup_rules": "On boards with 3 or fewer Blight: Add +1 Explorer in each land successfully explored. (Max. 2 lands per board per Explore Card.)",
+          "setup_rules": "During initial explore, on boards with 3 or fewer Blight: Add +1 Explorer in each land successfully explored. (Max. 2 lands per board per Explore Card.)",
           "gameplay_rules": "On boards with 3 or fewer Blight, during the Explore Step: Add +1 Explorer in each land successfully explored. (Max. 2 lands per board per Explore Card.)"
         }
       },
