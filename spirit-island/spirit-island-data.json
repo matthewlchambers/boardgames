@@ -1705,15 +1705,15 @@
     {
       "name": "Habsburg Mining Expedition",
       "escalate": "After Advancing Invader Cards: On each board, Explore in 2 lands whose terrains don't match a Ravage or Build Card (no source required).",
-      "loss_condition": "At the end of the Invader Phase, the Invaders win if any land has at least 8 total Invaders/Blight (combined).",
+      "loss_condition": "At the end of the Fast Power Phase, the Invaders win if any land has at least 8 total Invaders/Blight (combined).",
       "levels": {
         "0": {},
         "1": {
-          "gameplay_rules": "When Blight added by a Ravage Action would cascade, instead Upgrade 1 Explorer/Town (before Dahan counterattack.) Lands with 3 or more Invaders are Mining lands. In Mining lands: (1) Badlands and modifiers to Badlands affect Ravage Actions as though they were Build Actions. (2) During the Build Step, Build Cards cause Ravage Actions (instead of Build Actions)."
+          "gameplay_rules": "When Blight added by a Ravage Action would cascade, instead Upgrade 1 Explorer/Town (before Dahan counterattack.) Lands with 3 or more Invaders are Mining lands. In Mining lands: (1) Disease and modifiers to Disease affect Ravage Actions as though they were Build Actions. (2) During the Build Step, Build Cards cause Ravage Actions (instead of Build Actions)."
         },
         "2": {
           "fear": "3/3/4",
-          "setup_rules": "Add 1 Explorer in each land with no Dahan. Add 1 Badlands and 1 City in the highest-numbered land with a Town Setup symbol."
+          "setup_rules": "Add 1 Explorer in each land with no Dahan. Add 1 Disease and 1 City in the highest-numbered land with a Town Setup symbol."
         },
         "3": {
           "fear": "3/4/4",
