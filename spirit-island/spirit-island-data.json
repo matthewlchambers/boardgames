@@ -1503,12 +1503,11 @@
         },
         "3": {
           "fear": "4/5/4",
-          "setup_rules": "Put the \"High Immigration\" tile on the Invader board, to the left of \"Ravage\".",
-          "gameplay_rules": "The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard."
+          "gameplay_rules": "The Invaders have an extra Build slot each Invader phase before Ravaging. The slot is removed when a Stage II card moves to it."
         },
         "4": {
           "fear": "4/5/5",
-          "gameplay_rules": "The extra Build tile remains out the entire game."
+          "gameplay_rules": "The extra Build slot remains for the entire game."
         },
         "5": {
           "fear": "4/5/5",
@@ -1721,8 +1720,7 @@
         },
         "4": {
           "fear": "4/4/4",
-          "invader": "1112T2233333",
-          "setup_rules": "Remove the Stage II 'Coastal Lands' card before randomly choosing Stage II cards. Place the 'Salt Deposits' card in place of the 2nd Stage II card."
+          "invader": "1112T2233333"
         },
         "5": {
           "fear": "4/5/4",
