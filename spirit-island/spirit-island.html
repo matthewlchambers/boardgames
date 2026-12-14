@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Spirit Island</title>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400;0,500&icon_names=close,help,history,warning&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,wght@0,400;0,500&icon_names=bomb,close,flag,help,history,warning,hexagon&display=block" rel="stylesheet">
 <link rel="stylesheet" href="./spirit-island.css">
 </head>
 <body>
@@ -139,8 +139,11 @@
         </div><!-- /feb-row -->
 
         <!-- invader board: discard pips | sub-phase stepper panel | deck pips -->
-        <div class="invader-row">
-          <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
+        <div class="invader-row" id="invaderRow">
+          <div class="invader-discard-gutter">
+            <button class="btn-ghost adversary-rules-trigger" id="adversaryRulesBtn" type="button" title="Adversary rules" aria-label="Adversary rules" hidden><span class="icon" aria-hidden="true">flag</span></button>
+            <div class="invader-pip-track" id="invaderDiscardTrack" aria-label="Invader discard"></div>
+          </div>
           <div class="panel" id="invaderPanel" role="group" aria-label="Invaders">
             <div class="invader-slots">
               <div class="invader-slot ravage">
@@ -327,6 +330,13 @@
 <!-- ============================== SETUP EXPLORE MODAL ============================== -->
 <div class="modal-overlay" id="setupAdversaryRulesOverlay">
   <div class="modal setup-adversary-rules-modal" id="setupAdversaryRulesBox" role="dialog" aria-modal="true" aria-label="Adversary setup rules"></div>
+</div>
+
+<!-- ============================== ADVERSARY RULES MODAL ============================== -->
+<div class="modal-overlay" id="adversaryRulesModalOverlay">
+  <div class="modal adversary-rules-modal" role="dialog" aria-modal="true" aria-label="Adversary rules">
+    <aside id="adversaryRulesModalContent" class="adversary-rules-modal-content"></aside>
+  </div>
 </div>
 
 <!-- ============================== SETUP EXPLORE MODAL ============================== -->

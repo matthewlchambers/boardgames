@@ -19,10 +19,35 @@ function getAdversary(adversaryIndex){
   return DATA.adversaries[adversaryIndex] || DATA.adversaries[0];
 }
 
+function isSaltDepositsCard(card){
+  return card && card.specialScript === 'saltDeposits';
+}
+
 function adversaryLevelConfig(adversaryIndex, levelIndex){
   const adversary = getAdversary(adversaryIndex);
   const levels = adversary.levels || {};
   return levels[levelIndex] || levels[0] || {};
+}
+
+function adversaryRuleTexts(value){
+  return typeof value === 'string' && value.trim() ? [value] : [];
+}
+
+function adversaryLevelRules(adversary, selectedLevel, ruleKey){
+  return Object.keys(adversary.levels || {})
+    .map(Number)
+    .filter(level => level > 0 && level <= selectedLevel)
+    .sort((a, b) => a - b)
+    .reduce((rules, level) => {
+      const text = adversary.levels[level][ruleKey];
+      if(typeof text === 'string' && text.trim()) rules.push({ level, text });
+      return rules;
+    }, []);
+}
+
+function hasAdversaryRules(adversary){
+  return Boolean(adversary.escalate || adversary.loss_condition) ||
+    Object.values(adversary.levels || {}).some(level => adversaryRuleTexts(level.gameplay_rules).length);
 }
 
 function isWideLandscape(){
@@ -95,6 +120,7 @@ function freshState(playerCount, useBlightCard, useEvents, adversaryIndex, adver
     currentRavage: [],
     currentBuild: [],
     currentExplore: [],
+    invaderDeckExhausted: false,
 
     fearDeck,
     fearDiscard: [],
@@ -199,6 +225,7 @@ function validateDeckStrings(eventStr, fearStr, invaderStr) {
     if (ch === '.') continue;
     if (!/[a-zA-Z]/.test(ch)) return `Event string: unexpected character "${ch}". Only '.' and letter keys are allowed.`;
     if (!(ch in specials)) return `Event string: letter "${ch}" not found in specialObjects dictionary.`;
+    if (specials[ch].specialScript) return `Event string: "${ch}" is an invader-only special object.`;
   }
 
   // --- Fear string ---
@@ -214,6 +241,7 @@ function validateDeckStrings(eventStr, fearStr, invaderStr) {
       if (ch === '.') continue;
       if (!/[a-zA-Z]/.test(ch)) return `Fear string tier ${ti+1}: unexpected character "${ch}".`;
       if (!(ch in specials)) return `Fear string tier ${ti+1}: letter "${ch}" not found in specialObjects dictionary.`;
+      if (specials[ch].specialScript) return `Fear string tier ${ti+1}: "${ch}" is an invader-only special object.`;
     }
   }
   }
@@ -251,9 +279,12 @@ function validateDeckStrings(eventStr, fearStr, invaderStr) {
 
   // Invader: count cards per stage and check against pool sizes
   const coastalCount = [...invaderStr].filter(c => c === 'C').length;
+  const saltDepositsCount = [...invaderStr].filter(c => c === 't').length;
   if (coastalCount > 1) return `Invader string: 'C' (Coastal) may only appear once.`;
+  if (saltDepositsCount > 1) return `Invader string: Salt Deposits ('t') may only appear once.`;
+  if (coastalCount && saltDepositsCount) return `Invader string: Salt Deposits ('t') replaces Coastal ('C'); they may not both appear.`;
   const inv1Count = [...invaderStr].filter(c => c === '1').length;
-  const inv2Count = [...invaderStr].filter(c => c === '2').length + coastalCount;
+  const inv2Count = [...invaderStr].filter(c => c === '2').length + coastalCount + saltDepositsCount;
   const inv3Count = [...invaderStr].filter(c => c === '3').length;
   if (inv1Count > DATA.invaderStages.I.length)   return `Invader string: requests ${inv1Count} Stage I cards but only ${DATA.invaderStages.I.length} exist.`;
   if (inv2Count > DATA.invaderStages.II.length)  return `Invader string: requests ${inv2Count} Stage II cards but only ${DATA.invaderStages.II.length} exist.`;
@@ -327,11 +358,12 @@ function buildFearDeckFromString(str) {
  * Build the invader deck from a setup string.
  * '1'/'2'/'3' = random card from that stage pool.
  * 'C' = the Coastal (II-C) card; removed from the stage II random pool.
+ * 'T' = Salt Deposits (II-T), which also removes II-C from the stage II pool.
  * Any other letter = special object.
  */
 function buildInvaderDeckFromString(str) {
   const specials = DATA.specialObjects || {};
-  const hasCoastal = str.includes('C');
+  const hasCoastal = str.includes('C') || str.includes('T');
 
   // Build stage pools
   const pool1 = shuffle(DATA.invaderStages.I.slice());
@@ -382,6 +414,7 @@ function loadState(){
     if(!raw) return null;
     const parsed = JSON.parse(raw);
     if(parsed && !parsed.invaderUnused) parsed.invaderUnused = [];
+    if(parsed && typeof parsed.invaderDeckExhausted !== 'boolean') parsed.invaderDeckExhausted = false;
     if(parsed && !Array.isArray(parsed.earnedFearTiers)) parsed.earnedFearTiers = [];
     if(parsed && parsed.earnedFearTiers.length < (parsed.earnedFearQueue || []).length) {
       parsed.earnedFearTiers.unshift(...Array((parsed.earnedFearQueue || []).length - parsed.earnedFearTiers.length).fill(null));
@@ -442,34 +475,31 @@ function showSetupExploreModal(card) {
   applyHexOutlines(display);
 }
 
-function showAdversarySetupModal(adversary, onContinue){
+function showAdversarySetupModal(adversary, level, setupRules, onDismiss){
   const overlay = el('setupAdversaryRulesOverlay');
   const box = el('setupAdversaryRulesBox');
   box.innerHTML = '';
-  appendModalTitle(box, `${adversary.name} Setup Rules`);
-  box.appendChild(createModalEffectRow({
-    level: 'SETUP',
-    levelColor: 'var(--accent)',
-    text: adversary.setup_rules,
-    emptyText: '(no setup rules)',
-    textAsHTML: false
-  }));
-  const button = document.createElement('button');
-  button.className = 'setup-rules-continue';
-  button.type = 'button';
-  button.textContent = 'Continue';
-  box.appendChild(button);
+  appendModalTitle(box, `${adversary.name} Setup Through Level ${level}`);
+  setupRules.forEach(({ level: ruleLevel, text }) => {
+    box.appendChild(createModalEffectRow({
+      level: `LEVEL ${ruleLevel}`,
+      levelColor: 'var(--accent)',
+      text,
+      emptyText: '(no setup rules)',
+      textAsHTML: false
+    }));
+  });
 
   const finish = () => {
     overlay.classList.remove('visible');
     overlay.removeEventListener('click', dismissOnBackdrop);
-    button.removeEventListener('click', finish);
-    onContinue();
+    box.removeEventListener('click', finish);
+    onDismiss();
   };
   const dismissOnBackdrop = (event) => {
     if(event.target === overlay) finish();
   };
-  button.addEventListener('click', finish);
+  box.addEventListener('click', finish);
   overlay.addEventListener('click', dismissOnBackdrop);
   overlay.classList.add('visible');
 }
@@ -538,8 +568,9 @@ function startNewGame(playerCount, useBlightCard, useEvents, adversaryIndex, adv
     }
   };
 
-  if(hasWideAdversaryRules(adversary) && adversary.setup_rules){
-    showAdversarySetupModal(adversary, showInitialExplore);
+  const setupRules = adversaryLevelRules(adversary, adversaryLevel || 0, 'setup_rules');
+  if(setupRules.length){
+    showAdversarySetupModal(adversary, adversaryLevel || 0, setupRules, showInitialExplore);
   } else {
     showInitialExplore();
   }
@@ -549,7 +580,12 @@ function revealExploreCard() {
   if (!state.currentExplore.length) {
     const card = state.invaderDeck.shift();
     if (!card) {
-      log('Invader deck is empty — Invaders win (deck exhausted).');
+      if(!state.invaderDeckExhausted){
+        state.invaderDeckExhausted = true;
+        log('Invader deck is empty — Invaders win (deck exhausted).');
+      }
+      saveState();
+      renderAll();
       return;
     }
     if (card.reminder) {
@@ -827,13 +863,14 @@ function resolveBuildStep(){
 function resolveExploreStep(){
   // The card sitting in Explore now becomes next round's Build card(s),
   // the card(s) sitting in Build now become next round's Ravage card(s),
-  // and the old card(s) sitting in Ravage get pushed into the discard pile.
+  // and old Ravage cards get discarded, except Salt Deposits which stays there.
   // Ravage/Build/Explore can each hold multiple cards (e.g. an effect held a
   // card back from advancing), in which case all cards in a slot advance together.
-  if (state.currentRavage && state.currentRavage.length) {
-    state.currentRavage.forEach(card => state.invaderDiscard.push(card));
-  }
-  state.currentRavage = state.currentBuild || [];
+  const retainedRavage = (state.currentRavage || []).filter(isSaltDepositsCard);
+  (state.currentRavage || [])
+    .filter(card => !isSaltDepositsCard(card))
+    .forEach(card => state.invaderDiscard.push(card));
+  state.currentRavage = retainedRavage.concat(state.currentBuild || []);
   state.currentBuild = state.currentExplore || [];
   state.currentExplore = [];
 
@@ -890,6 +927,7 @@ function recomputeTerrorLevel(){
 
 function describeCard(card){
   if(!card) return '—';
+  if(isSaltDepositsCard(card)) return `${card.id} (Salt Deposits)`;
   const t = Array.isArray(card.terrain) ? card.terrain.join('+') : card.terrain;
   return `${card.id} (${t})`;
 }
@@ -1032,7 +1070,6 @@ function renderAll(){
 function renderLossBanner(){
   const banner = el('lossBanner');
   const text = el('lossBannerText');
-  const deckExhausted = !state.invaderDeck.length && !state.currentExplore.length;
   // Loss by blight:
   // - No blight card: lose the first time pool hits 0
   // - With blight card: become Blighted when pool first hits 0 (and cards remain);
@@ -1041,7 +1078,7 @@ function renderLossBanner(){
     !state.useBlightCard ||
     state.isBlighted
   );
-  if(deckExhausted){
+  if(state.invaderDeckExhausted){
     banner.style.display = 'block';
     text.textContent = 'Invader deck exhausted — Invaders win.';
   } else if(blightLoss){
@@ -1110,7 +1147,8 @@ const TERRAIN_COLORS = {
   M: 'var(--terrain-M)',
   S: 'var(--terrain-S)',
   W: 'var(--terrain-W)',
-  C: 'var(--terrain-C)'
+  C: 'var(--terrain-C)',
+  T: 'var(--terrain-T)'
 };
 
 // Builds a face-up (discard-style) pip for an invader card: terrain colored,
@@ -1186,7 +1224,7 @@ function renderActionSlot(slotId, cards){
     return;
   }
   if(list.length === 1){
-    slot.innerHTML = invaderCardSquareHtml(list[0]);
+    slot.innerHTML = invaderCardSquareHtml(list[0], slotId);
     applyHexOutlines(slot);
     return;
   }
@@ -1197,14 +1235,21 @@ function renderActionSlot(slotId, cards){
   // fan the stack sideways instead of downwards.
   let html = `<div class="slot-stack" style="--n:${list.length};">`;
   list.forEach((card, i) => {
-    html += `<div class="slot-stack-item" style="--i:${i};">${invaderCardSquareHtml(card)}</div>`;
+    html += `<div class="slot-stack-item" style="--i:${i};">${invaderCardSquareHtml(card, slotId)}</div>`;
   });
   slot.innerHTML = html;
   applyHexOutlines(slot);
 }
 
 // Renders a single invader card as terrain-square/terrain-rectangle markup (no wrapper positioning).
-function invaderCardSquareHtml(card){
+function invaderCardSquareHtml(card, slotId){
+  if(isSaltDepositsCard(card)){
+    const ravageLabel = slotId === 'ravageSlot' ? '3+' : '2-';
+    return `<div class="terrain-square salt-deposits slot-sq-content" aria-label="Salt Deposits ${ravageLabel}">
+      <span class="icon salt-deposits-icon" aria-hidden="true">bomb</span>
+      <span class="salt-deposits-label">${ravageLabel}</span>
+    </div>`;
+  }
   const terrains = Array.isArray(card.terrain) ? card.terrain : [card.terrain];
   const stage = card.id.split('-')[0];
   if (terrains.length > 1) {
@@ -1328,42 +1373,68 @@ function renderAdversaryLossPanel(){
 function renderAdversaryRulesPanel(){
   const adversary = getAdversary(state.adversaryIndex);
   const panel = el('adversaryRules');
+  const modalContent = el('adversaryRulesModalContent');
   const invaderPanel = el('invaderPanel');
-  const showRules = hasWideAdversaryRules(adversary);
-  panel.hidden = !showRules;
-  invaderPanel.classList.toggle('has-adversary-rules', showRules);
-  el('gameScreen').classList.toggle('has-adversary-rules', showRules);
+  const showInline = hasWideAdversaryRules(adversary);
+  const showButton = !showInline && hasAdversaryRules(adversary);
+  panel.hidden = !showInline;
+  el('adversaryRulesBtn').hidden = !showButton;
+  el('invaderRow').classList.toggle('has-adversary-rules-button', showButton);
+  invaderPanel.classList.toggle('has-adversary-rules', showInline);
+  el('gameScreen').classList.toggle('has-adversary-rules', showInline);
   panel.innerHTML = '';
-  if(!showRules) return;
+  modalContent.innerHTML = '';
+  if(showInline){
+    renderAdversaryRulesContent(panel, adversary);
+  } else if(showButton){
+    renderAdversaryRulesContent(modalContent, adversary);
+  }
+}
 
+function renderAdversaryRulesContent(panel, adversary){
   const title = document.createElement('h3');
   title.className = 'adversary-rules-title';
-  title.textContent = `${adversary.name} Rules`;
+  title.textContent = `${adversary.name} Level ${state.adversaryLevel || 0}`;
   panel.appendChild(title);
 
-  const list = document.createElement('div');
-  list.className = 'adversary-rules-list';
-  const addRule = (label, text, kind) => {
-    if(!text) return;
+  const addRule = (container, label, ruleTexts, kind, iconName) => {
+    const texts = adversaryRuleTexts(ruleTexts);
+    if(!texts.length) return;
     const row = document.createElement('div');
     row.className = 'adv-rule-row';
     const level = document.createElement('div');
     level.className = `adv-rule-level ${kind || ''}`.trim();
-    level.textContent = label;
-    const ruleText = document.createElement('div');
-    ruleText.className = 'adv-rule-text';
-    ruleText.textContent = text;
-    row.append(level, ruleText);
-    list.appendChild(row);
+    if(iconName){
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = iconName;
+      level.append(icon, document.createTextNode(' '));
+    }
+    level.appendChild(document.createTextNode(label));
+    row.appendChild(level);
+    texts.forEach(text => {
+      const ruleText = document.createElement('div');
+      ruleText.className = 'adv-rule-text';
+      ruleText.textContent = text;
+      row.appendChild(ruleText);
+    });
+    container.appendChild(row);
   };
 
-  addRule('ESCALATION', adversary.escalate, 'escalation');
+  const pinnedRules = document.createElement('div');
+  pinnedRules.className = 'adversary-rules-pinned';
+  addRule(pinnedRules, 'ESCALATION', adversary.escalate, 'escalation', 'hexagon');
+  addRule(pinnedRules, 'LOSS', adversary.loss_condition, 'loss', 'warning');
+  panel.appendChild(pinnedRules);
+
+  const list = document.createElement('div');
+  list.className = 'adversary-rules-list';
   Object.keys(adversary.levels || {})
     .map(Number)
     .filter(level => level > 0 && level <= state.adversaryLevel)
     .sort((a, b) => a - b)
-    .forEach(level => addRule(`LEVEL ${level}`, adversary.levels[level].rule, 'level'));
-  addRule('LOSS', adversary.loss_condition, 'loss');
+    .forEach(level => addRule(list, `LEVEL ${level}`, adversary.levels[level].gameplay_rules, 'level'));
   panel.appendChild(list);
 }
 
@@ -2624,9 +2695,12 @@ function wireGameScreen(){
 
   // --- Invader panel ---
   el('invaderPanel').addEventListener('click', advancePhase);
+  el('adversaryRulesBtn').addEventListener('click', () => {
+    el('adversaryRulesModalOverlay').classList.add('visible');
+  });
 
   // --- Modal closing (clicking outside) ---
-  ['fearModalOverlay', 'eventModalOverlay', 'blightModalOverlay', 'fearInfoModalOverlay', 'blightInfoModalOverlay', 'setupExploreModalOverlay', 'escalationModalOverlay', 'reminderModalOverlay', 'eventDeckViewerOverlay', 'invaderDeckViewerOverlay', 'helpModalOverlay'].forEach(id => {
+  ['fearModalOverlay', 'eventModalOverlay', 'blightModalOverlay', 'fearInfoModalOverlay', 'blightInfoModalOverlay', 'setupExploreModalOverlay', 'escalationModalOverlay', 'reminderModalOverlay', 'eventDeckViewerOverlay', 'invaderDeckViewerOverlay', 'helpModalOverlay', 'adversaryRulesModalOverlay'].forEach(id => {
     el(id).addEventListener('click', (e) => {
       if(e.target === e.currentTarget) {
         e.currentTarget.classList.remove('visible');

@@ -1275,6 +1275,12 @@
       "reminder": true,
       "label": "Entrench in the Face of Fear",
       "text": "Immediately add an unused stage III Invader card to the Build space."
+    },
+    "T": {
+      "id": "II-T",
+      "title": "Salt Deposits",
+      "terrain": "T",
+      "specialScript": "saltDeposits"
     }
   },
   "blightCards": [
@@ -1455,7 +1461,9 @@
       "loss_condition": "",
       "levels": {
         "0": {},
-        "1": {},
+        "1": {
+          "setup_rules": "During Setup, on each board add 1 Town to land #3."
+        },
         "2": {
           "invader": "111322223333"
         },
@@ -1475,7 +1483,43 @@
           "fear": "4/4/4",
           "invader": "32223333"
         }
-      }
+      },
+      "wide_rules": true
+    },
+    {
+      "name": "England",
+      "escalate": "On each board with Town/City, Build in the land with the most Town/City.",
+      "loss_condition": "If 7 or more Town/City are ever in a single land, the Invaders win.",
+      "levels": {
+        "0": {},
+        "1": {
+          "fear": "3/4/3",
+          "gameplay_rules": "Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2 Town/City."
+        },
+        "2": {
+          "fear": "4/4/3",
+          "setup_rules": "During Setup, on each board add 1 City to land #1 and 1 Town to land #2."
+        },
+        "3": {
+          "fear": "4/5/4",
+          "setup_rules": "Put the \"High Immigration\" tile on the Invader board, to the left of \"Ravage\".",
+          "gameplay_rules": "The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard."
+        },
+        "4": {
+          "fear": "4/5/5",
+          "gameplay_rules": "The extra Build tile remains out the entire game."
+        },
+        "5": {
+          "fear": "4/5/5",
+          "gameplay_rules": "Town/City have +1 Health."
+        },
+        "6": {
+          "fear": "4/5/4",
+          "setup_rules": "During Setup, add an additional Fear to the Fear Pool per player in the game.",
+          "gameplay_rules": "During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice. (This has no effect if no card is on the extra Build slot.)"
+        }
+      },
+      "wide_rules": true
     },
     {
       "name": "Sweden",
@@ -1483,23 +1527,31 @@
       "loss_condition": "",
       "levels": {
         "0": {},
-        "1": {},
+        "1": {
+          "gameplay_rules": "If the Invaders do at least 6 Damage to the land during Ravage, add an extra Blight. The additional Blight does not destroy Presence or cause cascades."
+        },
         "2": {
-          "fear": "3/4/3"
+          "fear": "3/4/3",
+          "setup_rules": "During Setup, on each board add 1 City to land #4. On boards where land #4 starts with Blight, put that Blight in land #5 instead."
         },
         "3": {
-          "fear": "3/4/3"
+          "fear": "3/4/3",
+          "gameplay_rules": "Towns deal 3 Damage. Cities deal 5 Damage."
         },
         "4": {
-          "fear": "3/4/4"
+          "fear": "3/4/4",
+          "setup_rules": "During Setup, after adding all other Invaders, Accelerate the Invader Deck. On each board, add 1 Town to the land of that terrain with the fewest Invaders."
         },
         "5": {
-          "fear": "4/4/4"
+          "fear": "4/4/4",
+          "gameplay_rules": "When Ravaging adds at least 1 Blight to a land, also add 1 Town to an adjacent land without Town/City. Cascading Blight does not cause this effect."
         },
         "6": {
-          "fear": "4/4/5"
+          "fear": "4/4/5",
+          "setup_rules": "During Setup, on each board add 1 Town and 1 Blight to land #8. The Blight comes from the box, not the Blight Card."
         }
-      }
+      },
+      "wide_rules": true
     },
     {
       "name": "France",
@@ -1507,28 +1559,36 @@
       "loss_condition": "Before Setup, return all but 7 Towns per player to the box. Invaders win if you ever cannot place a Town.",
       "levels": {
         "0": {},
-        "1": {},
+        "1": {
+          "gameplay_rules": "Except during Setup: After Invaders successfully Explore into a land which had no Town/City, add 1 Explorer there."
+        },
         "2": {
           "fear": "3/4/3",
-          "event": "..f"
+          "event": "..f",
+          "gameplay_rules": "After Invaders Build in a land with 2 Explorers or more, replace all but 1 Explorer there with an equal number of Towns."
         },
         "3": {
           "fear": "4/4/3",
-          "event": "..f"
+          "event": "..f",
+          "setup_rules": "During Setup, on each board add 1 Town to the highest-numbered land without Town. Add 1 Town to land #1."
         },
         "4": {
           "fear": "4/4/4",
-          "event": "..f"
+          "event": "..f",
+          "gameplay_rules": "Whenever Invaders Build a Coastal City, add 1 Town to the adjacent land with the fewest Towns."
         },
         "5": {
           "fear": "4/5/4",
-          "event": "..f"
+          "event": "..f",
+          "gameplay_rules": "When you remove Blight from the board, set it aside instead of returning it to the Blight Card. As soon as you have 3 Blight per player set aside, move them all back to the Blight Card."
         },
         "6": {
           "fear": "4/5/5",
-          "event": "..f"
+          "event": "..f",
+          "gameplay_rules": "After resolving an Explore Card, on each board add 1 Explorer to a land without any. Fear Card effects never remove Explorers. If one would, you may instead Push that Explorer."
         }
-      }
+      },
+      "wide_rules": true
     },
     {
       "name": "Habsburg Livestock Colony",
@@ -1537,10 +1597,13 @@
       "levels": {
         "0": {},
         "1": {
-          "fear": "3/4/3"
+          "fear": "3/4/3",
+          "gameplay_rules": "After the normal Build Step: In each land matching a Build Card, Gather 1 Town from a land not matching a Build Card. (In board/land order.)"
         },
         "2": {
-          "fear": "4/5/2"
+          "fear": "4/5/2",
+          "setup_rules": "During Setup, on each board, add 1 Town to land #2 and 1 Town to the highest-numbered land without Setup symbols.",
+          "gameplay_rules": "During Play, when Invaders would Build 1 City in an Inland land, they instead Build 2 Towns."
         },
         "3": {
           "fear": "4/5/3",
@@ -1548,17 +1611,21 @@
         },
         "4": {
           "fear": "4/5/3",
-          "invader": "11222233333"
+          "invader": "11222233333",
+          "gameplay_rules": "Towns in lands without Blight are Durable: they have +2 Health, and \"Destroy Town\" effects instead deal 2 Damage (to those Towns only) per Town they could Destroy. (\"Destroy all Town\" works normally.)"
         },
         "5": {
           "fear": "4/6/3",
-          "invader": "11222h233333"
+          "invader": "11222h233333",
+          "gameplay_rules": "When Revealed, on each board, add 1 City to a Coastal land without City and 1 Town to the 3 Inland lands with the fewest Blight."
         },
         "6": {
           "fear": "5/6/3",
-          "invader": "11222h233333"
+          "invader": "11222h233333",
+          "gameplay_rules": "Ravages do +2 Damage (total) if any adjacent lands have Town. (This does not cause lands without Invaders to Ravage.)"
         }
-      }
+      },
+      "wide_rules": true
     },
     {
       "name": "Russia",
@@ -1567,13 +1634,17 @@
       "levels": {
         "0": {},
         "1": {
-          "fear": "3/3/4"
+          "fear": "3/3/4",
+          "setup_rules": "During Setup, on each board, add 1 Beast and 1 Explorer to the highest-numbered land without Town/City.",
+          "gameplay_rules": "During Play, Explorers do +1 Damage. When Ravage adds Blight to a land (including cascades), Destroy 1 Beast in that land."
         },
         "2": {
-          "fear": "4/3/4"
+          "fear": "4/3/4",
+          "gameplay_rules": "The first time each Action would Destroy Explorers: If possible, 1 of those Explorers is instead Pushed; 1 Fear when you do so."
         },
         "3": {
-          "fear": "4/4/3"
+          "fear": "4/4/3",
+          "gameplay_rules": "Ravage Cards also match lands with 3 or more Explorers. (If the land already matched the Ravage Card, it still Ravages just once.)"
         },
         "4": {
           "fear": "4/4/4",
@@ -1581,13 +1652,17 @@
         },
         "5": {
           "fear": "...r./...R../4",
-          "invader": "111232323233"
+          "invader": "111232323233",
+          "setup_rules": "Put an unused Stage II Invader Card under the top 3 Fear Cards, and an unused Stage III Card under the top 7 Fear Cards.",
+          "gameplay_rules": "When one is revealed, immediately place it in the Build space (face-up)."
         },
         "6": {
           "fear": "...r../..R.../4",
-          "invader": "111232323233"
+          "invader": "111232323233",
+          "gameplay_rules": "After the Ravage Step of turn 2+, on each board where it added no Blight: In the land with the most Explorers (min. 1), add 1 Explorer and 1 Town."
         }
-      }
+      },
+      "wide_rules": true
     },
     {
       "name": "Scotland",
@@ -1596,15 +1671,18 @@
       "levels": {
         "0": {},
         "1": {
-          "fear": "3/4/3"
+          "fear": "3/4/3",
+          "gameplay_rules": "After Setup, in Coastal lands, Explore Cards add 1 Town instead of 1 Explorer. \"Coastal Lands\" Invader cards do this for maximum 2 lands per board."
         },
         "2": {
           "fear": "4/4/3",
-          "invader": "11221C233333"
+          "invader": "11221C233333",
+          "setup_rules": "During Setup, add 1 City to land #2."
         },
         "3": {
           "fear": "4/5/4",
-          "invader": "11221C233333"
+          "invader": "11221C233333",
+          "gameplay_rules": "In Coastal lands, Build Cards affect lands without Invaders, so long as there is an adjacent City."
         },
         "4": {
           "fear": "5/5/4",
@@ -1612,40 +1690,52 @@
         },
         "5": {
           "fear": "5/6/4",
-          "invader": "11223C23333"
+          "invader": "11223C23333",
+          "gameplay_rules": "After a Ravage Action adds Blight to a Coastal Land, add 1 Blight to that board's Ocean (without cascading). Treat the Ocean as a Coastal Wetland for this rule and for Blight removal/movement."
         },
         "6": {
           "fear": "6/6/4",
-          "invader": "11223C23333"
+          "invader": "11223C23333",
+          "gameplay_rules": "After the Ravage step, add 1 Town to each Inland land that matches a Ravage card and is within 1 of Town/City."
         }
-      }
+      },
+      "wide_rules": true
     },
     {
-      "name": "Florida",
-      "wide_rules": true,
-      "setup_rules": "SAMPLE SETUP RULE — Before the first Explore, add 1 Explorer to a coastal land.",
-      "escalate": "SAMPLE ESCALATION — After an Explore into a coastal terrain, add 1 Explorer to a coastal land.",
-      "loss_condition": "SAMPLE EXTRA LOSS CONDITION — The Invaders win if there are ever 8 or more Cities on the island.",
+      "name": "Habsburg Mining Expedition",
+      "escalate": "After Advancing Invader Cards: On each board, Explore in 2 lands whose terrains don't match a Ravage or Build Card (no source required).",
+      "loss_condition": "At the end of the Invader Phase, the Invaders win if any land has at least 8 total Invaders/Blight (combined).",
       "levels": {
+        "0": {},
         "1": {
-          "rule": "SAMPLE LEVEL 1 — Invaders deal +1 damage during Ravage."
+          "gameplay_rules": "When Blight added by a Ravage Action would cascade, instead Upgrade 1 Explorer/Town (before Dahan counterattack.) Lands with 3 or more Invaders are Mining lands. In Mining lands: (1) Badlands and modifiers to Badlands affect Ravage Actions as though they were Build Actions. (2) During the Build Step, Build Cards cause Ravage Actions (instead of Build Actions)."
         },
         "2": {
-          "rule": "SAMPLE LEVEL 2 — After a Build, add 1 Explorer to a land with a Town."
+          "fear": "3/3/4",
+          "setup_rules": "Add 1 Explorer in each land with no Dahan. Add 1 Badlands and 1 City in the highest-numbered land with a Town Setup symbol."
         },
         "3": {
-          "rule": "SAMPLE LEVEL 3 — Each land with 3 or more Invaders is a Coastal land."
+          "fear": "3/4/4",
+          "gameplay_rules": "After the Build Step, on each board: Choose a land with Explorer. Upgrade 1 Explorer there."
         },
         "4": {
-          "rule": "SAMPLE LEVEL 4 — During each Ravage, add 1 Town to a different Ravaging land."
+          "fear": "4/4/4",
+          "invader": "1112T2233333",
+          "setup_rules": "Remove the Stage II 'Coastal Lands' card before randomly choosing Stage II cards. Place the 'Salt Deposits' card in place of the 2nd Stage II card."
         },
         "5": {
-          "rule": "SAMPLE LEVEL 5 — Invaders deal +1 damage in lands with a City."
+          "fear": "4/5/4",
+          "invader": "1112T2233333",
+          "gameplay_rules": "Instead of Mining Boom (I), after the Build Step, on each board: Choose a land with Explorer. Build there, then Upgrade 1 Explorer. (Build normally in a Mining land.)"
         },
         "6": {
-          "rule": "SAMPLE LEVEL 6 — At the end of each Invader phase, add 1 City to a land with 2 or more Towns."
+          "fear": "4/5/4",
+          "invader": "1112T2233333",
+          "setup_rules": "On boards with 3 or fewer Blight: Add +1 Explorer in each land successfully explored. (Max. 2 lands per board per Explore Card.)",
+          "gameplay_rules": "On boards with 3 or fewer Blight, during the Explore Step: Add +1 Explorer in each land successfully explored. (Max. 2 lands per board per Explore Card.)"
         }
-      }
+      },
+      "wide_rules": true
     }
   ]
 }
